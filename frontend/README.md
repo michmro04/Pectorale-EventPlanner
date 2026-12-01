@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# Gdańsk na dziś (`Pectorale-EventPlanner`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikacja webowa pomagająca zaplanować wolny czas w Gdańsku na podstawie lokalnych wydarzeń, dostępnego czasu, budżetu i punktu startowego.
 
-Currently, two official plugins are available:
+## Wersja online
+* **Aplikacja (Frontend):** https://pectorale-eventplanner.pages.dev
+* **API (Backend):** Render (FastAPI, dokumentacja pod `/docs`)
+* **Auto-deploy:** każdy merge do gałęzi `main` automatycznie aktualizuje frontend i backend.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Główne funkcjonalności
+* **Dwie ścieżki planowania:** formularz konkretnych parametrów (*„Wiem, co chcę robić”*) lub adaptacyjny quiz kafelkowy (*„Nie wiem, co chcę robić”*).
+* **Punkt startowy:** wyszukiwarka adresów i przystanków (Photon), wybór punktu na mapie (Leaflet/OSM), GPS lub szybki wybór dzielnicy Gdańska.
+* **Rekomendacje i nawigacja:** ranking wydarzeń na podstawie 39 tagów i odległości, podgląd trasy dojazdu, podmiana propozycji jednym kliknięciem oraz eksport do **JPG / PDF**.
+* **Dostępność i języki:** przełącznik **PL / UA**, regulacja rozmiaru czcionki (`A-` / `A` / `A+`) oraz 4 motywy (jasny, ciemny i dwa tryby wysokiego kontrastu).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Struktura projektu
+```text
+Pectorale-EventPlanner/
+├── frontend/                 # React + TypeScript + Vite + Tailwind CSS
+│   └── src/
+│       ├── components/       # AccessibilityBar, AddressPicker, StartChoice, KnownForm, DiscoveryQuiz, DayRoadmap
+│       ├── data/             # quizQuestions.ts (baza pytań PL/UA i dzielnic)
+│       ├── i18n/             # LanguageContext.tsx (tłumaczenia PL/UA)
+│       ├── types/            # plan.ts (typy danych)
+│       └── utils/            # apiClient.ts (komunikacja z API)
+└── backend/                  # Python + FastAPI
+    ├── main.py               # Endpointy (/api/recommendations, /api/routes, /api/geocode, /api/events)
+    ├── models.py             # Modele walidacji Pydantic
+    ├── planning/             # events.json, recommendations.py, distance.py
+    └── routing/              # service.py, motis.py (wyznaczanie tras)
