@@ -8,12 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()  # przed importem serwisu - czyta ROUTING_URL itp.
 
-from models import (ALL_MODES, BatchGeocodeItem, BatchGeocodeRequest, CompareRequest,  # noqa: E402
+from models import (ALL_MODES, BatchGeocodeItem, BatchGeocodeRequest, CompareRequest,
                     CompareRow, Mode, Place, RoutesResponse)
-from routing.motis import MotisUnavailable, NoRoute  # noqa: E402
-from routing.service import RoutingService  # noqa: E402
+from routing.motis import MotisUnavailable, NoRoute
+from routing.service import RoutingService
+from events.loader import load_events
+from models import Event
 
 routing: RoutingService
+
+events: list[Event] = load_events()
+print(f"Wczytano {len(events)} wydarzeń")
 
 
 @asynccontextmanager
@@ -98,3 +103,18 @@ async def geocode_batch(request: BatchGeocodeRequest):
     """Import listy adresów. `needs_review=true` oznacza, że wynik trzeba potwierdzić ręcznie."""
     near = (request.near.lat, request.near.lon) if request.near else None
     return await routing.geocode_batch(request.queries, near)
+
+
+# ---------- Wydarzenia ----------
+
+@app.get("/api/events", response_model=list[Event])
+def get_events(only_with_location: bool = False):
+    """Wszystkie wczytane wydarzenia (podgląd danych ze scrapera)."""
+    if not only_with_location:
+        return events
+
+    result = []
+    for event in events:
+        if event.lat is not None and event.lng is not None:
+            result.append(event)
+    return result

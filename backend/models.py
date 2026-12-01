@@ -101,3 +101,18 @@ class BatchGeocodeItem(BaseModel):
     best: Place | None
     candidates: list[Place]
     needs_review: bool             # True: brak wyniku albo kilka równie pasujących miejsc
+
+
+# ---------- Wydarzenia ----------
+
+class Event(BaseModel):
+    id: str
+    title: str
+    category: str
+    address: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+    start_time: str | None = None   # "18:00", None = brak godziny
+    end_time: str | None = None     # tylko gdy źródło podaje zakres, np. "12:00 - 18:00"
+    price_min: float | None = None  # 0 = za darmo, None = nieznana
+    price_label: str                # tekst do wyświetlenia: "0 zł", "od 25 zł", "brak danych"
