@@ -13,7 +13,8 @@ from models import (ALL_MODES, BatchGeocodeItem, BatchGeocodeRequest, CompareReq
 from routing.motis import MotisUnavailable, NoRoute
 from routing.service import RoutingService
 from events.loader import load_events
-from models import Event
+from models import Event, EventWithDistance
+from planning.distance import events_by_distance
 
 routing: RoutingService
 
@@ -118,3 +119,15 @@ def get_events(only_with_location: bool = False):
         if event.lat is not None and event.lng is not None:
             result.append(event)
     return result
+
+
+@app.get("/api/events/nearby", response_model=list[EventWithDistance])
+def get_nearby_events(
+    lat: float = Query(ge=-90, le=90, description="punkt startu: GPS albo kliknięcie na mapie"),
+    lng: float = Query(ge=-180, le=180),
+    radius_km: float | None = Query(None, gt=0, description="puste = bez limitu odległości"),
+    limit: int = Query(20, ge=1, le=200),
+    include_unknown: bool = Query(False, description="dołącz na końcu wydarzenia bez współrzędnych"),
+):
+    """Wydarzenia posortowane od najbliższego, z odległością w linii prostej (km)."""
+    return events_by_distance(events, lat, lng, radius_km, limit, include_unknown)

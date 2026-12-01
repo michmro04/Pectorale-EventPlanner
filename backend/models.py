@@ -116,3 +116,7 @@ class Event(BaseModel):
     end_time: str | None = None     # tylko gdy źródło podaje zakres, np. "12:00 - 18:00"
     price_min: float | None = None  # 0 = za darmo, None = nieznana
     price_label: str                # tekst do wyświetlenia: "0 zł", "od 25 zł", "brak danych"
+
+
+class EventWithDistance(Event):
+    distance_km: float | None = None  # w linii prostej; None = wydarzenie bez współrzędnych
