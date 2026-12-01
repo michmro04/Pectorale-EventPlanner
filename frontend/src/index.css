@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-:root {
+/* 1. JASNY (domyślny) */
+:root,
+html[data-theme='light'] {
   --theme-bg: #f6f7fb;
   --theme-surface: #ffffff;
   --theme-ink: #111827;
@@ -10,7 +12,8 @@
   --theme-border: #e5e7eb;
 }
 
-.dark {
+/* 2. CIEMNY */
+html[data-theme='dark'] {
   --theme-bg: #0b1120;
   --theme-surface: #1e293b;
   --theme-ink: #f8fafc;
@@ -20,14 +23,51 @@
   --theme-border: #334155;
 }
 
-.high-contrast {
+/* 3. JASNY WYSOKOKONTRASTOWY (WCAG AAA: czysta biel + czerń + głęboki granat) */
+html[data-theme='hc-light'] {
+  --theme-bg: #ffffff;
+  --theme-surface: #ffffff;
+  --theme-ink: #000000;
+  --theme-muted: #111111;
+  --theme-accent: #003399;
+  --theme-accent-soft: #e0e7ff;
+  --theme-border: #000000;
+}
+
+/* 4. CIEMNY WYSOKOKONTRASTOWY (WCAG AAA: czysta czerń + biel + jaskrawy żółty) */
+html[data-theme='hc-dark'] {
   --theme-bg: #000000;
-  --theme-surface: #111111;
+  --theme-surface: #0a0a0a;
   --theme-ink: #ffffff;
   --theme-muted: #fde047;
   --theme-accent: #facc15;
   --theme-accent-soft: #27272a;
   --theme-border: #ffffff;
+}
+
+/* W ciemnym wysokim kontraście przyciski bg-accent mają żółte tło -> wymuszamy czarny tekst */
+html[data-theme='hc-dark'] .bg-accent {
+  color: #000000 !important;
+}
+
+/* Wyraźniejsze obramowania i fokus w obu trybach wysokiego kontrastu */
+html[data-theme='hc-light'] *:focus-visible,
+html[data-theme='hc-dark'] *:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+/* 3 ROZMIARY CZCIONKI (skalują wszystkie jednostki rem w Tailwindzie) */
+html[data-font-size='small'] {
+  font-size: 14px;
+}
+
+html[data-font-size='medium'] {
+  font-size: 16px;
+}
+
+html[data-font-size='large'] {
+  font-size: 19px;
 }
 
 @theme inline {
@@ -45,6 +85,7 @@ body {
   color: var(--theme-ink);
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .quiz-row {
@@ -85,4 +126,17 @@ body {
   font-size: clamp(0.72rem, 7.2cqi, 1.65rem);
   line-height: 1.25;
   text-wrap: balance;
+}
+
+/* Dopasowanie fontu w kwadratach quizu dla rozmiaru małego i dużego */
+html[data-font-size='small'] .quiz-tile-label {
+  font-size: clamp(0.8rem, 9.5cqi, 2.1rem);
+}
+
+html[data-font-size='large'] .quiz-tile-label {
+  font-size: clamp(1.05rem, 12.5cqi, 2.8rem);
+}
+
+html[data-font-size='large'] .quiz-tile-label--long {
+  font-size: clamp(0.85rem, 8.2cqi, 1.85rem);
 }
