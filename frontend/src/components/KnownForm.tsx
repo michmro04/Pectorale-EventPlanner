@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Calendar, Check, Clock, Coins, Compass, Loader2, Sparkles } from 'lucide-react'
 import { AddressPicker, type UserLocation } from './AddressPicker'
+import { postJsonToBackend } from '../utils/apiClient.ts'
 
 export interface KnownPlanPayload {
   mode: 'known'
@@ -123,48 +124,42 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
     setLocationError(null)
     setFormError(null)
 
-    const payload: KnownPlanPayload = {
+    const tags = buildTagsFromForm({
+      day,
+      startTime,
+      endTime,
+      budgetPln,
+      transport,
+      environment,
+      interests: selectedInterests,
+      extras: selectedExtras,
+    })
+
+    const payload = {
       mode: 'known',
       day,
       start_time: startTime,
       end_time: endTime,
-      location,
+      location: {
+        address: location.address || 'Gdańsk',
+        lat: location.lat ?? 54.372,
+        lng: location.lng ?? 18.612,
+      },
       budget_pln: budgetPln,
       transport,
       environment,
       interests: selectedInterests,
       keyword: keyword.trim(),
-      tags: buildTagsFromForm({
-        day,
-        startTime,
-        endTime,
-        budgetPln,
-        transport,
-        environment,
-        interests: selectedInterests,
-        extras: selectedExtras,
-      }),
+      tags,
+      limit: 5,
     }
 
     setIsSending(true)
-    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-    console.log('Wysyłam JSON z formularza:', payload)
+    console.log('Wysyłam JSON z formularza na /api/recommendations:', payload)
 
     try {
-      const response = await fetch(`${API_URL}/api/plan/custom`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      const responseData = await response.json().catch(() => null)
-
-      if (!response.ok) {
-        const detail = responseData?.detail ? JSON.stringify(responseData.detail) : response.statusText
-        throw new Error(`Błąd serwera (${response.status}): ${detail}`)
-      }
-
-      console.log('Odebrano JSON z backendu (/api/plan/custom):', responseData)
+      const responseData = await postJsonToBackend('/api/recommendations', payload)
+      console.log('Odebrano odpowiedź z backendu:', responseData)
       onComplete(responseData)
     } catch (err) {
       const msg =

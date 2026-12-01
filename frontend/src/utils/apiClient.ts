@@ -1,12 +1,10 @@
 const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '')
 
-export type RawBackendResponse = Record<string, unknown>
-
-export async function postJsonToBackend(
+export async function postJsonToBackend<TResponse = unknown>(
   endpoint: string,
   payload: unknown,
   timeoutMs = 30000
-): Promise<RawBackendResponse> {
+): Promise<TResponse> {
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
@@ -35,16 +33,16 @@ export async function postJsonToBackend(
     if (!response.ok) {
       const detail =
         parsed && typeof parsed === 'object' && 'detail' in parsed
-          ? String((parsed as { detail: unknown }).detail)
+          ? JSON.stringify((parsed as { detail: unknown }).detail)
           : `Błąd serwera HTTP ${response.status}`
       throw new Error(detail)
     }
 
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error('Backend zwrócił pustą odpowiedź zamiast obiektu JSON.')
+    if (parsed === null) {
+      throw new Error('Backend zwrócił pustą odpowiedź.')
     }
 
-    return parsed as RawBackendResponse
+    return parsed as TResponse
   } catch (err) {
     if ((err as Error).name === 'AbortError') {
       throw new Error('Przekroczono czas oczekiwania na odpowiedź backendu (30 s).')
