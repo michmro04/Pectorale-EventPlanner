@@ -55,10 +55,10 @@ export function AccessibilityBar() {
   return (
     <header
       aria-label="Ustawienia dostępności"
-      className="sticky top-0 z-40 w-full border-b-2 border-border bg-surface/95 px-4 py-2.5 backdrop-blur"
+      className="top-0 z-40 w-full border-b-2 border-border bg-surface/95 px-4 py-2.5 backdrop-blur sm:sticky"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 sm:justify-between">
+        <span className="hidden text-xs font-bold uppercase tracking-wider text-muted sm:inline">
           Pectorale - Event Planner
         </span>
 
@@ -71,35 +71,38 @@ export function AccessibilityBar() {
           >
             <button
               type="button"
+              aria-label="Motyw jasny"
               aria-pressed={prefs.scheme === 'light'}
               onClick={() => setPrefs((p) => ({ ...p, scheme: 'light' }))}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 prefs.scheme === 'light'
                   ? 'bg-accent text-white'
                   : 'text-ink hover:bg-surface'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
-              Jasny
+              <span className="hidden sm:inline">Jasny</span>
             </button>
             <button
               type="button"
+              aria-label="Motyw ciemny"
               aria-pressed={prefs.scheme === 'dark'}
               onClick={() => setPrefs((p) => ({ ...p, scheme: 'dark' }))}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 prefs.scheme === 'dark'
                   ? 'bg-accent text-white'
                   : 'text-ink hover:bg-surface'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
-              Ciemny
+              <span className="hidden sm:inline">Ciemny</span>
             </button>
           </div>
 
           {/* 2. Wysoki kontrast (działa dla Jasnego i Ciemnego) */}
           <button
             type="button"
+            aria-label="Wysoki kontrast"
             aria-pressed={prefs.highContrast}
             onClick={() => setPrefs((p) => ({ ...p, highContrast: !p.highContrast }))}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
@@ -109,7 +112,9 @@ export function AccessibilityBar() {
             }`}
           >
             <Contrast className="h-3.5 w-3.5" />
-            Wysoki kontrast: {prefs.highContrast ? 'WŁ.' : 'WYŁ.'}
+            <span className="hidden sm:inline">
+              Wysoki kontrast: {prefs.highContrast ? 'WŁ.' : 'WYŁ.'}
+            </span>
           </button>
 
           {/* 3. Rozmiar czcionki: Mała / Średnia / Duża */}
@@ -133,9 +138,10 @@ export function AccessibilityBar() {
                 <button
                   key={item.id}
                   type="button"
+                  aria-label={`Czcionka ${item.label.toLowerCase()}`}
                   aria-pressed={active}
                   onClick={() => setPrefs((p) => ({ ...p, fontSize: item.id }))}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                     active ? 'bg-accent text-white' : 'text-ink hover:bg-surface'
                   }`}
                 >

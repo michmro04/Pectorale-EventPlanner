@@ -215,7 +215,7 @@ export function DayRoadmap({
               <div key={event.id} className="relative z-10 flex w-full flex-col items-center">
                 {/* PUNKT WYJŚCIA + DOJSĆIE / DOJAZD Z BACKENDU */}
                 <div className="my-3 flex flex-col items-center">
-                  <div className="flex items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
+                  <div className="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-accent bg-surface px-4 py-1.5 text-center text-xs font-bold shadow-sm sm:rounded-full sm:text-sm">
                     <span className="rounded-md bg-accent px-2 py-0.5 text-white">
                       {event.transit_before.departure_time}
                     </span>
@@ -226,7 +226,7 @@ export function DayRoadmap({
                     </span>
                   </div>
 
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+                  <div className="mt-2 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-accent-soft px-3 py-1 text-center text-xs font-semibold text-accent sm:rounded-full">
                     <Navigation className="h-3.5 w-3.5" />
                     {distanceText} • {event.transit_before.mode_label} → dotarcie o{' '}
                     {event.transit_before.arrival_time}
@@ -307,7 +307,7 @@ export function DayRoadmap({
           })}
 
           {plan.events.length > 0 && (
-            <div className="relative z-10 mt-3 rounded-full border-2 border-border bg-surface px-4 py-1.5 text-xs font-semibold text-muted">
+            <div className="relative z-10 mt-3 max-w-full rounded-2xl border-2 border-border bg-surface px-4 py-1.5 text-center text-xs font-semibold text-muted sm:rounded-full">
               Koniec o {plan.events[plan.events.length - 1].end_time} •{' '}
               {plan.events[plan.events.length - 1].location_name}
             </div>
