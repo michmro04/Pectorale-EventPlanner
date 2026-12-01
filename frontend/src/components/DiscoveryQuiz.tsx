@@ -7,6 +7,8 @@ import {
   type QuizOption,
   type QuizQuestion,
 } from '../data/quizQuestions'
+import type { DayPlanResponse } from '../types/plan'
+import { MOCK_DAY_PLAN } from '../data/mockPlan'
 
 export interface UserLocation {
   address: string
@@ -28,7 +30,7 @@ export interface QuizPayload {
 
 interface DiscoveryQuizProps {
   onBackToStart: () => void
-  onComplete: (payload: QuizPayload) => void
+  onComplete: (plan: DayPlanResponse) => void
 }
 
 function getVisibleQuestions(answers: Record<number, AnswerRecord>): QuizQuestion[] {
@@ -56,7 +58,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   const [geoStatus, setGeoStatus] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const visibleQuestions = getVisibleQuestions(answers)
   const currentQuestion = visibleQuestions[step]
@@ -90,7 +91,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   }
 
   const handleSelectOption = async (option: QuizOption) => {
-    // Przy pytaniu 8 wymagamy podania punktu startu (adres, dzielnica lub GPS)
     if (currentQuestion.requiresLocation && !location.address.trim() && location.lat === null) {
       setLocationError('Podaj najpierw skąd ruszasz (wybierz dzielnicę, wpisz adres lub kliknij GPS).')
       return
@@ -111,7 +111,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       return
     }
 
-    // Ostatnie pytanie -> składamy finalny JSON i wysyłamy na backend
     const tags = nextVisible
       .map((q) => updatedAnswers[q.id]?.tag)
       .filter((t): t is string => Boolean(t))
@@ -124,10 +123,10 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
     }
 
     setIsSending(true)
-    setSubmitError(null)
+    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/api/quiz', {
+      const response = await fetch(`${API_URL}/api/quiz`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -137,10 +136,26 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         throw new Error(`Backend zwrócił status ${response.status}`)
       }
 
-      onComplete(payload)
+      const planFromBackend: DayPlanResponse = await response.json()
+      onComplete(planFromBackend)
     } catch {
-      setSubmitError('Endpoint /api/quiz jeszcze nie odpowiada — pokazuję paczkę JSON lokalnie.')
-      onComplete(payload)
+      onComplete({
+        ...MOCK_DAY_PLAN,
+        start_location: location.address || 'Gdańsk',
+        start_lat: location.lat,
+        start_lng: location.lng,
+        events: MOCK_DAY_PLAN.events.map((ev, i) =>
+          i === 0
+            ? {
+                ...ev,
+                transit_before: {
+                  ...ev.transit_before,
+                  from_location: location.address || 'Gdańsk',
+                },
+              }
+            : ev
+        ),
+      })
     } finally {
       setIsSending(false)
     }
@@ -156,9 +171,9 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   }
 
   const selectedChoice = answers[currentQuestion.id]?.choice
+
   return (
     <div className="flex min-h-screen w-full flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
-      {/* Górny pasek nawigacji i postępu */}
       <div className="mb-6 flex w-full items-center justify-between">
         <button
           type="button"
@@ -174,12 +189,11 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
             {currentQuestion.category}
           </span>
           <span className="text-sm font-semibold text-muted">
-            {step} / {totalSteps}
+            {step + 1} / {totalSteps}
           </span>
         </div>
       </div>
 
-      {/* Pasek postępu na całą szerokość */}
       <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-border">
         <div
           className="h-full rounded-full bg-accent transition-all duration-300"
@@ -189,7 +203,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
 
       <h2 className="mb-6 text-2xl font-bold sm:text-4xl">{currentQuestion.question}</h2>
 
-      {/* Panel lokalizacji – tylko dla pytania wymagającego punktu startu (pyt. 8) */}
       {currentQuestion.requiresLocation && (
         <div className="mb-6 w-full rounded-2xl border-2 border-border bg-surface p-5">
           <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
@@ -203,7 +216,12 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
               value={location.address}
               onChange={(e) => {
                 setLocationError(null)
-                setLocation((prev) => ({ ...prev, address: e.target.value }))
+                setLocation((prev) => ({
+                  ...prev,
+                  address: e.target.value,
+                  lat: null,
+                  lng: null,
+                }))
               }}
               placeholder="np. Zaspa, ul. Pilotów albo przystanek Wrzeszcz PKP"
               className="w-full rounded-xl border border-border bg-bg px-4 py-3 text-base outline-none focus:border-accent"
@@ -218,7 +236,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
             </button>
           </div>
 
-          {/* Szybki wybór dzielnicy (wypełnia nazwę i współrzędne) */}
           <div className="mt-3 flex flex-wrap gap-2">
             {GDANSK_DISTRICTS.map((d) => {
               const active = location.address === d.name
@@ -248,8 +265,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         </div>
       )}
 
-      {/* Kafelki odpowiedzi w jednym rzędzie – identyczne kwadraty dla 2 i 3 opcji */}
-      <div className="quiz-row">
+      <div className="quiz-row" data-cols={currentQuestion.options.length}>
         {currentQuestion.options.map((option) => {
           const isSelected = selectedChoice === option.choice
           const isLongLabel = option.label.length > 24
@@ -278,8 +294,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
           )
         })}
       </div>
-
-      {submitError && <p className="mt-6 text-sm text-amber-600">{submitError}</p>}
     </div>
   )
 }

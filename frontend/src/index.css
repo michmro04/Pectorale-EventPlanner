@@ -5,12 +5,11 @@
   --theme-surface: #ffffff;
   --theme-ink: #111827;
   --theme-muted: #4b5563;
-  --theme-accent: #0f766e;       /* np. gdański morski – zmień na dowolny */
+  --theme-accent: #0f766e;
   --theme-accent-soft: #ccfbf1;
   --theme-border: #e5e7eb;
 }
 
-/* Gotowe pod przyszły motyw ciemny i wysoki kontrast (wystarczy dodać klasę na <html>) */
 .dark {
   --theme-bg: #0b1120;
   --theme-surface: #1e293b;
@@ -48,9 +47,9 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
 }
 
-
 .quiz-row {
-  --tile-gap: clamp(0.75rem, 2vw, 1.75rem);
+  --tile-gap: clamp(0.65rem, 1.8vw, 1.5rem);
+  --cols: 3;
   display: flex;
   flex-wrap: nowrap;
   justify-content: center;
@@ -58,11 +57,13 @@ body {
   width: 100%;
 }
 
+.quiz-row[data-cols='4'] {
+  --cols: 4;
+}
+
 .quiz-tile {
-  /* Zawsze 1/3 szerokości rzędu (z zapasem na 2 odstępy) -> identyczny rozmiar dla 2 i 3 opcji.
-     Limit 46vh pilnuje, by na bardzo szerokim monitorze kwadrat nie wyszedł poza dół ekranu. */
   flex: 0 0 auto;
-  width: min(calc((100% - 2 * var(--tile-gap)) / 3), 46vh);
+  width: min(calc((100% - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)), 46vh);
   aspect-ratio: 1 / 1;
   padding: clamp(0.75rem, 7cqi, 2rem);
   container-type: inline-size;
@@ -80,9 +81,8 @@ body {
   text-wrap: balance;
 }
 
-/* Trochę mniejsza skala dla długich opisów (np. pytanie 9 o wygodę/windę), żeby tekst nie uciekł z kwadratu */
 .quiz-tile-label--long {
-  font-size: clamp(0.8rem, 7.2cqi, 1.65rem);
+  font-size: clamp(0.72rem, 7.2cqi, 1.65rem);
   line-height: 1.25;
   text-wrap: balance;
 }

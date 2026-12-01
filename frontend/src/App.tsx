@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { StartChoice } from './components/StartChoice'
-import { DiscoveryQuiz, type QuizPayload } from './components/DiscoveryQuiz'
+import { DiscoveryQuiz } from './components/DiscoveryQuiz'
+import { DayRoadmap } from './components/DayRoadmap'
+import type { DayPlanResponse } from './types/plan'
 
-type Screen = 'start' | 'known' | 'quiz' | 'result'
+type Screen = 'start' | 'known' | 'quiz' | 'roadmap'
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('start')
-  const [quizResult, setQuizResult] = useState<QuizPayload | null>(null)
+  const [plan, setPlan] = useState<DayPlanResponse | null>(null)
+  const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
   if (screen === 'start') {
     return <StartChoice onSelect={(mode) => setScreen(mode)} />
@@ -18,7 +21,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setScreen('start')}
-          className="mb-6 text-sm text-muted hover:text-ink cursor-pointer"
+          className="mb-6 cursor-pointer text-sm text-muted hover:text-ink"
         >
           ← Wróć
         </button>
@@ -32,27 +35,46 @@ export default function App() {
     return (
       <DiscoveryQuiz
         onBackToStart={() => setScreen('start')}
-        onComplete={(payload) => {
-          setQuizResult(payload)
-          setScreen('result')
+        onComplete={(generatedPlan) => {
+          setPlan(generatedPlan)
+          setScreen('roadmap')
         }}
       />
     )
   }
 
-  return (
-    <div className="mx-auto max-w-2xl p-8">
-      <button
-        type="button"
-        onClick={() => setScreen('start')}
-        className="mb-6 text-sm text-muted hover:text-ink cursor-pointer"
-      >
-        ← Zacznij od nowa
-      </button>
-      <h2 className="text-2xl font-bold">Paczka JSON gotowa dla backendu:</h2>
-      <pre className="mt-4 overflow-x-auto rounded-2xl border border-border bg-surface p-5 text-sm">
-        {JSON.stringify(quizResult, null, 2)}
-      </pre>
-    </div>
-  )
+  if (plan) {
+    return (
+      <DayRoadmap
+        plan={plan}
+        onReset={() => setScreen('start')}
+        onSwapEvent={async (eventId) => {
+          const res = await fetch(`${API_URL}/api/plan/swap`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan, event_id: eventId }),
+          })
+          if (res.ok) setPlan(await res.json())
+        }}
+        onUpdateStartTime={async (newStartTime) => {
+          const res = await fetch(`${API_URL}/api/plan/retime`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan, start_time: newStartTime }),
+          })
+          if (res.ok) setPlan(await res.json())
+        }}
+        onQuickModify={async (command) => {
+          const res = await fetch(`${API_URL}/api/plan/modify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan, command }),
+          })
+          if (res.ok) setPlan(await res.json())
+        }}
+      />
+    )
+  }
+
+  return null
 }
