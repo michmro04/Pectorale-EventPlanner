@@ -4,3 +4,6 @@ frontend/dist/
 backend/.venv/
 backend/__pycache__/
 *.pyc
+
+# Lokalny silnik routingu MOTIS (binarka + dane, setki MB)
+routing-data/
