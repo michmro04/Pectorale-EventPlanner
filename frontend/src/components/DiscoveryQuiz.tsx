@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { ArrowLeft, Crosshair, MapPin } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import {
-  GDANSK_DISTRICTS,
   QUIZ_QUESTIONS,
   type ChoiceKey,
   type QuizOption,
@@ -9,12 +8,9 @@ import {
 } from '../data/quizQuestions'
 import type { DayPlanResponse } from '../types/plan'
 import { MOCK_DAY_PLAN } from '../data/mockPlan'
+import { AddressPicker, type UserLocation } from './AddressPicker'
 
-export interface UserLocation {
-  address: string
-  lat: number | null
-  lng: number | null
-}
+export type { UserLocation }
 
 interface AnswerRecord {
   choice: ChoiceKey
@@ -55,40 +51,12 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<number, AnswerRecord>>({})
   const [location, setLocation] = useState<UserLocation>({ address: '', lat: null, lng: null })
-  const [geoStatus, setGeoStatus] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
 
   const visibleQuestions = getVisibleQuestions(answers)
   const currentQuestion = visibleQuestions[step]
   const totalSteps = visibleQuestions.length
-
-  const handleGetGps = () => {
-    if (!navigator.geolocation) {
-      setGeoStatus('Twoja przeglądarka nie obsługuje GPS — wpisz dzielnicę lub adres.')
-      return
-    }
-
-    setGeoStatus('Pobieram lokalizację...')
-    setLocationError(null)
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(5))
-        const lng = Number(pos.coords.longitude.toFixed(5))
-        setLocation((prev) => ({
-          address: prev.address || `Moja lokalizacja (${lat}, ${lng})`,
-          lat,
-          lng,
-        }))
-        setGeoStatus(`Pobrano współrzędne: ${lat}, ${lng}`)
-      },
-      () => {
-        setGeoStatus('Brak dostępu do GPS — wpisz adres lub wybierz dzielnicę poniżej.')
-      },
-      { enableHighAccuracy: false, timeout: 8000 }
-    )
-  }
 
   const handleSelectOption = async (option: QuizOption) => {
     if (currentQuestion.requiresLocation && !location.address.trim() && location.lat === null) {
@@ -204,65 +172,14 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       <h2 className="mb-6 text-2xl font-bold sm:text-4xl">{currentQuestion.question}</h2>
 
       {currentQuestion.requiresLocation && (
-        <div className="mb-6 w-full rounded-2xl border-2 border-border bg-surface p-5">
-          <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <MapPin className="h-4 w-4 text-accent" />
-            Skąd ruszasz? (dzielnica, adres lub przystanek)
-          </label>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              type="text"
-              value={location.address}
-              onChange={(e) => {
-                setLocationError(null)
-                setLocation((prev) => ({
-                  ...prev,
-                  address: e.target.value,
-                  lat: null,
-                  lng: null,
-                }))
-              }}
-              placeholder="np. Zaspa, ul. Pilotów albo przystanek Wrzeszcz PKP"
-              className="w-full rounded-xl border border-border bg-bg px-4 py-3 text-base outline-none focus:border-accent"
-            />
-            <button
-              type="button"
-              onClick={handleGetGps}
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              <Crosshair className="h-4 w-4" />
-              Użyj GPS
-            </button>
-          </div>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {GDANSK_DISTRICTS.map((d) => {
-              const active = location.address === d.name
-              return (
-                <button
-                  key={d.name}
-                  type="button"
-                  onClick={() => {
-                    setLocationError(null)
-                    setGeoStatus(null)
-                    setLocation({ address: d.name, lat: d.lat, lng: d.lng })
-                  }}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${
-                    active
-                      ? 'border-accent bg-accent text-white'
-                      : 'border-border bg-bg text-ink hover:border-accent'
-                  }`}
-                >
-                  {d.name}
-                </button>
-              )
-            })}
-          </div>
-
-          {geoStatus && <p className="mt-2 text-xs text-muted">{geoStatus}</p>}
-          {locationError && <p className="mt-2 text-sm font-medium text-red-600">{locationError}</p>}
-        </div>
+        <AddressPicker
+          value={location}
+          error={locationError}
+          onChange={(nextLoc) => {
+            setLocationError(null)
+            setLocation(nextLoc)
+          }}
+        />
       )}
 
       <div className="quiz-row" data-cols={currentQuestion.options.length}>
