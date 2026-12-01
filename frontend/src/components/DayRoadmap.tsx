@@ -23,39 +23,15 @@ interface DayRoadmapProps {
   onQuickModify: (command: string) => Promise<void>
 }
 
-function calculateDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const dLat = toRad(lat2 - lat1)
-  const dLng = toRad(lng2 - lng1)
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
-  return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1))
-}
-
-function getStepDistanceLabel(plan: DayPlanResponse, idx: number): string {
-  const current = plan.events[idx]
-  const prevLat = idx === 0 ? plan.start_lat : plan.events[idx - 1].lat
-  const prevLng = idx === 0 ? plan.start_lng : plan.events[idx - 1].lng
-
-  if (
-    typeof prevLat === 'number' &&
-    typeof prevLng === 'number' &&
-    typeof current.lat === 'number' &&
-    typeof current.lng === 'number'
-  ) {
-    const km = calculateDistanceKm(prevLat, prevLng, current.lat, current.lng)
-    const formattedKm = km.toLocaleString('pl-PL', {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
-    })
-    return idx === 0
-      ? `${formattedKm} km od startu`
-      : `${formattedKm} km od poprzedniego punktu`
+function formatBackendDistance(distanceKm: number | null, isFirst: boolean): string {
+  if (typeof distanceKm !== 'number') {
+    return 'brak danych'
   }
-
-  return 'brak danych'
+  const formatted = distanceKm.toLocaleString('pl-PL', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+  return isFirst ? `${formatted} km od startu` : `${formatted} km od poprzedniego punktu`
 }
 
 export function DayRoadmap({
@@ -153,11 +129,11 @@ export function DayRoadmap({
         </div>
       </div>
 
-      {/* Szybkie polecenia modyfikacji całego planu */}
+      {/* Szybkie polecenia modyfikacji */}
       <div className="mb-8 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface p-4">
         <span className="mr-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
           <Sparkles className="h-4 w-4" />
-          Dostosuj plan:
+          Dostosuj propozycję:
         </span>
         {[
           { label: 'Coś bliżej', cmd: 'cos_blizej' },
@@ -191,7 +167,7 @@ export function DayRoadmap({
             <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
               Twój plan • {plan.date_label}
             </span>
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Harmonogram dnia w Gdańsku</h1>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Propozycja na dziś w Gdańsku</h1>
           </div>
 
           {!editingTime ? (
@@ -233,11 +209,11 @@ export function DayRoadmap({
           />
 
           {plan.events.map((event: RoadmapEvent, idx: number) => {
-            const stepDistance = getStepDistanceLabel(plan, idx)
+            const distanceText = formatBackendDistance(event.distance_km, idx === 0)
 
             return (
               <div key={event.id} className="relative z-10 flex w-full flex-col items-center">
-                {/* PRZED I MIĘDZY WYDARZENIAMI: godzina + lokalizacja startowa + wyliczone km */}
+                {/* PUNKT WYJŚCIA + DOJSĆIE / DOJAZD Z BACKENDU */}
                 <div className="my-3 flex flex-col items-center">
                   <div className="flex items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
                     <span className="rounded-md bg-accent px-2 py-0.5 text-white">
@@ -252,7 +228,7 @@ export function DayRoadmap({
 
                   <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
                     <Navigation className="h-3.5 w-3.5" />
-                    {stepDistance} • {event.transit_before.mode_label} → dotarcie o{' '}
+                    {distanceText} • {event.transit_before.mode_label} → dotarcie o{' '}
                     {event.transit_before.arrival_time}
                   </div>
                 </div>
@@ -295,7 +271,7 @@ export function DayRoadmap({
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${busyId === event.id ? 'animate-spin' : ''}`}
                       />
-                      Zamień wydarzenie
+                      Inna propozycja
                     </button>
                   </div>
 
@@ -306,7 +282,7 @@ export function DayRoadmap({
                     </div>
                     <div>
                       <span className="text-muted">Odległość: </span>
-                      <strong>{stepDistance}</strong>
+                      <strong>{distanceText}</strong>
                     </div>
                     <div className="flex items-center gap-1">
                       <Accessibility className="h-4 w-4 shrink-0 text-accent" />
@@ -332,7 +308,7 @@ export function DayRoadmap({
 
           {plan.events.length > 0 && (
             <div className="relative z-10 mt-3 rounded-full border-2 border-border bg-surface px-4 py-1.5 text-xs font-semibold text-muted">
-              Koniec planu o {plan.events[plan.events.length - 1].end_time} •{' '}
+              Koniec o {plan.events[plan.events.length - 1].end_time} •{' '}
               {plan.events[plan.events.length - 1].location_name}
             </div>
           )}
