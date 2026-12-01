@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AccessibilityBar } from './components/AccessibilityBar'
 import { StartChoice } from './components/StartChoice'
+import { KnownForm } from './components/KnownForm'
 import { DiscoveryQuiz } from './components/DiscoveryQuiz'
 import { DayRoadmap } from './components/DayRoadmap'
 import type { DayPlanResponse } from './types/plan'
@@ -19,17 +20,13 @@ export default function App() {
       {screen === 'start' && <StartChoice onSelect={(mode) => setScreen(mode)} />}
 
       {screen === 'known' && (
-        <div className="mx-auto max-w-2xl p-8">
-          <button
-            type="button"
-            onClick={() => setScreen('start')}
-            className="mb-6 cursor-pointer text-sm text-muted hover:text-ink"
-          >
-            ← Wróć
-          </button>
-          <h2 className="text-2xl font-bold">Formularz „Wiem, co chcę robić”</h2>
-          <p className="mt-2 text-muted">Tutaj wstawimy formularz z czasem, startem i budżetem.</p>
-        </div>
+        <KnownForm
+          onBackToStart={() => setScreen('start')}
+          onComplete={(generatedPlan) => {
+            setPlan(generatedPlan)
+            setScreen('roadmap')
+          }}
+        />
       )}
 
       {screen === 'quiz' && (
