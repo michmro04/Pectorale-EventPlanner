@@ -2,6 +2,7 @@ import json
 import re
 import sys
 import time
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urljoin
@@ -9,7 +10,9 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
 
-URL = "https://www.trojmiasto.pl/imprezy/o1,0,dzien,2026-12-01,miasto,gda%C5%84sk.html"
+# Current date in format YYYY-MM-DD
+CURRENT_DATE = (date.today().strftime("%Y-%m-%d"))
+URL = f"https://www.trojmiasto.pl/imprezy/o1,0,dzien,{CURRENT_DATE},miasto,gda%C5%84sk.html"
 EVENT_SELECTOR = ".event__item__container"
 FIELDS = [
     ("Title", ".event__item__title"),
@@ -18,6 +21,7 @@ FIELDS = [
     ("Description", ".event__item__title__name"),
     ("Offers", ".event__item__offers"),
     ("Category", ".event__item__category"),
+    ("Tags", "qwerty"),
 ]
 
 
