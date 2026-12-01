@@ -23,9 +23,11 @@ export interface QuizPayload {
   answers: Record<number, AnswerRecord>
 }
 
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
+
 interface DiscoveryQuizProps {
   onBackToStart: () => void
-  onComplete: (backendResponse: unknown) => void
+  onComplete: (sessionData: PlanSessionData) => void
 }
 
 function getVisibleQuestions(answers: Record<number, AnswerRecord>): QuizQuestion[] {
@@ -100,9 +102,20 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
     console.log('Wysyłam JSON z quizu na /api/recommendations:', payload)
 
     try {
-      const responseData = await postJsonToBackend('/api/recommendations', payload)
+      const responseData = await postJsonToBackend<BackendEventItem[]>(
+        '/api/recommendations',
+        payload
+      )
       console.log('Odebrano odpowiedź z backendu:', responseData)
-      onComplete(responseData)
+      const transportTag =
+        tags.find((t) => t.startsWith('transport_')) || 'transport_komunikacja'
+
+      onComplete({
+        events: responseData,
+        startLocation: payload.location,
+        transportTag,
+        startTime: '12:00',
+      })
     } catch (err) {
       const msg =
         err instanceof Error

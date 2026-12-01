@@ -17,9 +17,11 @@ export interface KnownPlanPayload {
   tags: string[]
 }
 
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
+
 interface KnownFormProps {
   onBackToStart: () => void
-  onComplete: (backendResponse: unknown) => void
+  onComplete: (sessionData: PlanSessionData) => void
 }
 
 const INTEREST_OPTIONS = [
@@ -158,9 +160,17 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
     console.log('Wysyłam JSON z formularza na /api/recommendations:', payload)
 
     try {
-      const responseData = await postJsonToBackend('/api/recommendations', payload)
+      const responseData = await postJsonToBackend<BackendEventItem[]>(
+        '/api/recommendations',
+        payload
+      )
       console.log('Odebrano odpowiedź z backendu:', responseData)
-      onComplete(responseData)
+      onComplete({
+        events: responseData,
+        startLocation: payload.location,
+        transportTag: transport,
+        startTime,
+      })
     } catch (err) {
       const msg =
         err instanceof Error
