@@ -3,11 +3,15 @@ import { toJpeg } from 'html-to-image'
 import { jsPDF } from 'jspdf'
 import {
   ArrowLeft,
+  Bike,
+  Bus,
+  Car,
   ChevronDown,
   ChevronUp,
   Clock,
   Download,
   FileText,
+  Footprints,
   Loader2,
   MapPin,
   Navigation,
@@ -16,6 +20,8 @@ import {
   Ticket,
 } from 'lucide-react'
 import { fetchRouteForEvent } from '../utils/apiClient'
+import { buildArrivalTime, parseEventHour } from '../utils/eventTime'
+import { RouteLegs } from './RouteLegs'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
 
 interface DayRoadmapProps {
@@ -30,8 +36,15 @@ const TRANSPORT_LABELS: Record<string, string> = {
   transport_auto: 'Auto',
 }
 
+const TRANSPORT_OPTIONS = [
+  { tag: 'transport_komunikacja', label: 'Komunikacja miejska', shortLabel: 'Komunikacja', icon: Bus },
+  { tag: 'transport_pieszo', label: 'Pieszo', shortLabel: 'Pieszo', icon: Footprints },
+  { tag: 'transport_rower', label: 'Rower', shortLabel: 'Rower', icon: Bike },
+  { tag: 'transport_auto', label: 'Auto', shortLabel: 'Auto', icon: Car },
+]
+
 export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
-  const { events, startLocation, transportTag } = session
+  const { events, startLocation } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
 
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -39,6 +52,8 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   const [editingTime, setEditingTime] = useState(false)
   const [startTimeInput, setStartTimeInput] = useState(session.startTime || '12:00')
   const [routeInfo, setRouteInfo] = useState<RouteInfo>({ status: 'loading' })
+  // Środek transportu: startowo z ankiety/formularza, użytkownik może go zmienić na ekranie wyniku
+  const [transportTag, setTransportTag] = useState(session.transportTag || 'transport_komunikacja')
   const [isExporting, setIsExporting] = useState(false)
 
   const currentEvent = events[currentIndex]
@@ -50,11 +65,15 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
     const controller = new AbortController()
     setRouteInfo({ status: 'loading' })
 
+    // Znana godzina wydarzenia -> połączenie, które dowiezie 10 min przed startem
+    const arriveAt = buildArrivalTime(parseEventHour(currentEvent.Hour), session.dayTag)
+
     fetchRouteForEvent(
       startLocation,
       currentEvent.Coordinates,
       transportTag,
-      controller.signal
+      controller.signal,
+      arriveAt
     ).then((info) => {
       if (!controller.signal.aborted) {
         setRouteInfo(info)
@@ -62,7 +81,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
     })
 
     return () => controller.abort()
-  }, [currentIndex, currentEvent, startLocation, transportTag])
+  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag])
 
   const handleSwapEvent = () => {
     if (events.length <= 1) return
@@ -223,9 +242,11 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
           <div className="relative z-10 flex w-full flex-col items-center">
             {/* PUNKT STARTOWY + GODZINA WYJŚCIA */}
             <div className="my-3 flex flex-col items-center">
-              <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
+              <div className="flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-accent bg-surface px-4 py-1.5 text-center text-xs font-bold shadow-sm sm:rounded-full sm:text-sm">
                 <span className="rounded-md bg-accent px-2 py-0.5 text-white">
-                  {startTimeInput}
+                  {routeInfo.status === 'ready' && routeInfo.departureTime
+                    ? routeInfo.departureTime
+                    : startTimeInput}
                 </span>
                 <MapPin className="h-4 w-4 shrink-0 text-accent" />
                 <span>
@@ -233,8 +254,35 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 </span>
               </div>
 
+              {/* WYBÓR ŚRODKA TRANSPORTU */}
+              <div
+                role="group"
+                aria-label="Środek transportu"
+                className="mt-2.5 inline-flex max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-border bg-surface p-1 shadow-sm"
+              >
+                {TRANSPORT_OPTIONS.map((option) => {
+                  const active = option.tag === transportTag
+                  const Icon = option.icon
+                  return (
+                    <button
+                      key={option.tag}
+                      type="button"
+                      aria-label={option.label}
+                      aria-pressed={active}
+                      onClick={() => setTransportTag(option.tag)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                        active ? 'bg-accent text-white' : 'text-ink hover:bg-bg'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span className="hidden sm:inline">{option.shortLabel}</span>
+                    </button>
+                  )
+                })}
+              </div>
+
               {/* ODCINEK TRASY DO WYDARZENIA */}
-              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent">
+              <div className="mt-2.5 inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-2xl bg-accent-soft px-3.5 py-1 text-center text-xs font-semibold text-accent sm:rounded-full">
                 {routeInfo.status === 'loading' ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -251,6 +299,11 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                       {typeof routeInfo.distanceKm === 'number'
                         ? ` (${routeInfo.distanceKm.toLocaleString('pl-PL')} km)`
                         : ''}
+                      {typeof routeInfo.transfers === 'number' &&
+                      transportTag === 'transport_komunikacja'
+                        ? ` • przesiadki: ${routeInfo.transfers}`
+                        : ''}
+                      {routeInfo.arrivalTime ? ` → na miejscu ${routeInfo.arrivalTime}` : ''}
                       {routeInfo.summary ? ` • ${routeInfo.summary}` : ''}
                     </span>
                   </>
@@ -262,10 +315,22 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 ) : (
                   <>
                     <Navigation className="h-3.5 w-3.5" />
-                    <span>{transportLabel} • trasa zostanie wyliczona przez moduł routingu</span>
+                    <span>
+                      {transportLabel} • nie udało się wyznaczyć trasy
+                      {routeInfo.reason ? ` (${routeInfo.reason})` : ''}
+                    </span>
                   </>
                 )}
               </div>
+
+              {/* PRZYSTANKI / ODCINKI TRASY */}
+              {routeInfo.status === 'ready' && routeInfo.legs && routeInfo.legs.length > 0 && (
+                <RouteLegs
+                  legs={routeInfo.legs}
+                  startLabel={startLocation.address || 'Start'}
+                  endLabel={currentEvent.Address || currentEvent.Title}
+                />
+              )}
             </div>
 
             {/* PROSTOKĄT WYDARZENIA */}

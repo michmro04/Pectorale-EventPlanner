@@ -170,6 +170,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         startLocation: payload.location,
         transportTag: transport,
         startTime,
+        dayTag: day,
       })
     } catch (err) {
       const msg =

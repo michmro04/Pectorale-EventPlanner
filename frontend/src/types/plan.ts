@@ -17,6 +17,20 @@ export interface PlanSessionData {
   startLocation: UserLocation
   transportTag: string
   startTime: string
+  dayTag?: string              // 'dzis' | 'jutro' – do wyliczenia daty wydarzenia
+}
+
+export interface RouteLeg {
+  mode: string                  // WALK, BIKE, CAR, TRAM, BUS, SUBURBAN, RAIL...
+  fromName: string
+  toName: string
+  startTime: string             // "17:28"
+  endTime: string
+  durationMin: number
+  distanceM: number | null
+  line: string | null           // np. "8", "N1"
+  headsign: string | null       // kierunek
+  routeColor: string | null     // hex bez '#'
 }
 
 export interface RouteInfo {
@@ -24,4 +38,10 @@ export interface RouteInfo {
   durationMin?: number
   distanceKm?: number
   summary?: string
+  departureTime?: string        // godzina wyjścia z punktu startu, "17:28"
+  arrivalTime?: string          // godzina dotarcia na miejsce
+  transfers?: number
+  walkMin?: number
+  legs?: RouteLeg[]
+  reason?: string               // powód braku trasy (z backendu)
 }
