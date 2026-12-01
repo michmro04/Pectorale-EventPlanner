@@ -15,6 +15,7 @@ FIELDS = [
     ("Title", ".event__item__title"),
     ("Hour", ".event__item__date__hour"),
     ("Address", ".event__item__location"),
+    ("Description", ".event__item__title__name"),
     ("Offers", ".event__item__offers"),
     ("Category", ".event__item__category"),
 ]
@@ -55,6 +56,7 @@ def extract_event_data(
     for event in soup.select(EVENT_SELECTOR):
         row = {}
         for label, field_selector in FIELDS:
+            
             if label == "Address":
                 location_element = event.select_one(f"{field_selector} a")
                 location_href = (
@@ -67,6 +69,19 @@ def extract_event_data(
                 )
                 row["Address"] = address
                 row["Coordinates"] = None
+                continue
+
+            if label == "Description":
+                article_element = event.select_one(f"{field_selector} a")
+                article_href = (
+                    article_element.get("href") if article_element else None
+                )
+                description = (
+                    get_description_from_article(urljoin(URL, article_href))
+                    if article_href
+                    else ""
+                )
+                row["Description"] = description
                 continue
 
             values = [
@@ -109,6 +124,15 @@ def get_address_from_location(location_url: str) -> str:
     soup = BeautifulSoup(response.text, "html.parser")
     address_element = soup.select_one(".objectAddress__link")
     return address_element.get_text(" ", strip=True) if address_element else ""
+
+def get_description_from_article(article_url: str) -> str:
+    import requests
+
+    response = requests.get(article_url)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    description_element = soup.select_one("#article-content")
+    return description_element.get_text(" ", strip=True) if description_element else ""
 
 @lru_cache(maxsize=256)
 def location_to_coordinates(address: str) -> tuple[float, float] | None:
