@@ -1,0 +1,534 @@
+[
+  {
+    "Title": "Mecz reprezentacji kobiet: Polska - Irlandia",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-560 , Pokoleń Lechii Gdańsk 1",
+    "Coordinates": [
+      54.3896298,
+      18.6372036
+    ],
+    "Offers": "bilety 5 - 30 zł Kup bilet",
+    "Category": "sport, rekreacja"
+  },
+  {
+    "Title": "Dżentelmeni Polskiej Piosenki",
+    "Hour": "Godz. 20:15",
+    "Address": "Gdańsk 80-850 , Rajska 6",
+    "Coordinates": [
+      54.3552915,
+      18.6506877
+    ],
+    "Offers": "bilety 109 - 139 zł Kup bilet Kup bilety Dżentelmeni Polskiej Piosenki - koncert-hołd legendom polskiej muzyki 1 grudnia 2026 (wtorek), godz. 20:00 Dżentelmeni Polskiej Piosenki - koncert-hołd legendom polskiej muzyki 1 grudnia 2026 (wtorek), godz. 20:15",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Marcello Rota i Orkiestra Symfoniczna",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-751 , Ołowianka 1",
+    "Coordinates": [
+      54.3527237,
+      18.6616097
+    ],
+    "Offers": "bilety 182 zł Kup bilet",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Jucho",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-257 , Juliusza Słowackiego 23",
+    "Coordinates": [
+      54.3807195,
+      18.5888897
+    ],
+    "Offers": "bilety 129 - 137 zł Kup bilet",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Bursztyn przynosi szczęście, ale",
+    "Hour": "Godz. 17:00",
+    "Address": "Gdańsk 80-460 , Pilotów 11",
+    "Coordinates": [
+      54.3923306,
+      18.5915717
+    ],
+    "Offers": "bilety 10 zł",
+    "Category": "spektakle"
+  },
+  {
+    "Title": "Syn, matka i ojciec siedzą przy stole i długo milczą",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-836 , Teatralna 2",
+    "Coordinates": [
+      54.3510373,
+      18.6489174
+    ],
+    "Offers": "bilety 80 zł ulgowy 60 zł Kup bilet",
+    "Category": "spektakle"
+  },
+  {
+    "Title": "Poza Programem | Stand-up to dopiero początek!",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-452 , Jana Kilińskiego 4",
+    "Coordinates": [
+      54.3824631,
+      18.6058414
+    ],
+    "Offers": "bilety 25 zł",
+    "Category": "imprezy rozrywkowe"
+  },
+  {
+    "Title": "Akordeonowe Studium|17.GSIMA",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-836 , Targ Węglowy 6",
+    "Coordinates": [
+      54.3505993,
+      18.6490448
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Naukowo-muzyczne show dla dzieci - szaleni naukowcy",
+    "Hour": "Godz. 09:00, 11:00, 17:00",
+    "Address": "Gdańsk 80-850 , Rajska 6",
+    "Coordinates": [
+      54.3552915,
+      18.6506877
+    ],
+    "Offers": "bilety 80 - 120 zł Kup bilet Kup bilety Naukowo-muzyczne show dla dzieci - szaleni naukowcy 1 grudnia 2026 (wtorek), godz. 09:00 Naukowo-muzyczne show dla dzieci - szaleni naukowcy 1 grudnia 2026 (wtorek), godz. 11:00 Naukowo-muzyczne show dla dzieci - szaleni naukowcy 1 grudnia 2026 (wtorek), godz. 17:00",
+    "Category": "imprezy rozrywkowe"
+  },
+  {
+    "Title": "Epic impro: Fundamenty",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-254 , Partyzantów 8/112",
+    "Coordinates": [
+      54.3789409,
+      18.5968032
+    ],
+    "Offers": "bilety 50 zł Kup bilet",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Czuła muzyka dla Smyka",
+    "Hour": "Godz. 13:30",
+    "Address": "Gdańsk 80-751 , Ołowianka 1",
+    "Coordinates": [
+      54.3527237,
+      18.6616097
+    ],
+    "Offers": "bilety 39 zł Kup bilet",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Zumbini dla dzieci 0-3 lata",
+    "Hour": "Godz. 17:00",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "Wstęp wolny",
+    "Category": "sport, rekreacja"
+  },
+  {
+    "Title": "AI Salon Gdańsk #2: pokazy AI na żywo",
+    "Hour": "Godz. 17:30",
+    "Address": "Gdańsk 80-386 , Lęborska 3B",
+    "Coordinates": [
+      54.4048162,
+      18.5761405
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "Głodni Stand-upu",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-452 , Jana Kilińskiego 4",
+    "Coordinates": [
+      54.3824631,
+      18.6058414
+    ],
+    "Offers": "bilety 25 zł Kup bilet",
+    "Category": "imprezy rozrywkowe"
+  },
+  {
+    "Title": "Śmierć w krajobrazie życia",
+    "Hour": "Godz. 18.00",
+    "Address": "Gdańsk 80-320 , Opata Jacka Rybińskiego 25",
+    "Coordinates": [
+      54.4088889,
+      18.5592231
+    ],
+    "Offers": "Wstęp wolny wymagana rezerwacja",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "Bogdan Borusewicz. Droga do wolności",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-806 , Targ Rakowy 11",
+    "Coordinates": [
+      54.3507255,
+      18.6445606
+    ],
+    "Offers": "Na zaproszenie",
+    "Category": "film, kino"
+  },
+  {
+    "Title": "Spotkanie autorskie z Moniką Milewską",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-320 , Opata Jacka Rybińskiego 9",
+    "Coordinates": [
+      54.409735,
+      18.5642527
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "\"London Calling - Will Szekspir jedzie do stolicy\".",
+    "Hour": "Godz. 16:00",
+    "Address": "Gdańsk 80-806 , Targ Sienny 7",
+    "Coordinates": [
+      54.3494627,
+      18.6434733
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "Karaoke w Jedynce - After Disco Party",
+    "Hour": "Godz. 20.00",
+    "Address": "Gdańsk 80-750 , Stągiewna 1",
+    "Coordinates": [
+      54.3475327,
+      18.6569235
+    ],
+    "Offers": "bilety 30 zł",
+    "Category": "imprezy rozrywkowe"
+  },
+  {
+    "Title": "Konferencja genAI w edukacji - Isegoria",
+    "Hour": "Godz. 12:00",
+    "Address": "Gdańsk 80-210 , Marii Skłodowskiej-Curie 3A",
+    "Coordinates": [
+      54.3662735,
+      18.6293286
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "WTT Feeder Gdańsk 2026",
+    "Hour": "",
+    "Address": "Gdańsk 80-462 , Janusza Meissnera 3",
+    "Coordinates": [
+      54.4010232,
+      18.6030841
+    ],
+    "Offers": "bilety 17 zł ulgowy 12 zł",
+    "Category": "sport, rekreacja"
+  },
+  {
+    "Title": "Świątecznie zaczytani - rodzinne czytania performatywne",
+    "Hour": "Godz. 17:30",
+    "Address": "Gdańsk 80-236 , al. Grunwaldzka 16",
+    "Coordinates": [
+      54.3749961,
+      18.6180144
+    ],
+    "Offers": "Wstęp wolny wymagana rezerwacja",
+    "Category": "spektakle"
+  },
+  {
+    "Title": "35. Międzynarodowy Festiwal Filmowy EUROSHORTS  Młodzi Filmowcy 2026",
+    "Hour": "",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "Wstęp wolny wymagana rezerwacja",
+    "Category": "film, kino"
+  },
+  {
+    "Title": "6. Międzynarodowy Bałtycki Konkurs Pianistyczny",
+    "Hour": "",
+    "Address": "Gdańsk 80-743 , Łąkowa 1-2",
+    "Coordinates": [
+      54.3449803,
+      18.6620546
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Szaleństwo Krewetek z Beaujolais",
+    "Hour": "Godz. 13:00",
+    "Address": "Gdańsk 80-838 , Targ Rybny 6C",
+    "Coordinates": [
+      54.3532611,
+      18.6573128
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "kulinaria"
+  },
+  {
+    "Title": "Choinki w dzielnicach",
+    "Hour": "",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "Wstęp wolny",
+    "Category": "okolicznościowe"
+  },
+  {
+    "Title": "Pachnące warsztaty z DōTERRA",
+    "Hour": "Godz. 17:30",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "bilety 120 zł",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Wystawa zbiorowa członów gdańskiego towarzystwa fotograficznego",
+    "Hour": "",
+    "Address": "Gdańsk 80-864 , Jana z Kolna 11",
+    "Coordinates": [
+      54.3601178,
+      18.6472111
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Dialog Gdański: cykl spotkań i debat",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-244 , al. Grunwaldzka 82",
+    "Coordinates": [
+      54.3769523,
+      18.6073097
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "Daria Ziółkowska / Słomiany korowód marzeń o pięknym istnieniu",
+    "Hour": "",
+    "Address": "Gdańsk 80-266 , al. Grunwaldzka 197",
+    "Coordinates": [
+      54.3869957,
+      18.5922208
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Wystawa malarstwa Pawła Galińskiego",
+    "Hour": "",
+    "Address": "Gdańsk 80-833 , Mariacka 46/47",
+    "Coordinates": [
+      54.3498301,
+      18.6547827
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Jubileuszowa wystawa róbmy swoje",
+    "Hour": "Godz. 12:00 - 18:00",
+    "Address": "Gdańsk 80-831 , Targ Węglowy 6",
+    "Coordinates": [
+      54.3505993,
+      18.6490448
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Jubileuszowa wystawa \"...róbmy swoje\"",
+    "Hour": "Godz. różne - sprawdź w opisie",
+    "Address": "Gdańsk 80-831 , Targ Węglowy 6",
+    "Coordinates": [
+      54.3505993,
+      18.6490448
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Wystawa kolaży \"Czas i obraz Siedlec\"",
+    "Hour": "",
+    "Address": "Gdańsk , Zakopiańska 40",
+    "Coordinates": [
+      54.3497645,
+      18.6211751
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Zimna piwnica - wystawa",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-894 , Targ Drzewny 9/11",
+    "Coordinates": [
+      54.3525271,
+      18.6475361
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Zimna piwnica - wystawa",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-894 , Targ Drzewny 9/11",
+    "Coordinates": [
+      54.3525271,
+      18.6475361
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Rave your body | Asia Nadrowska x Monka",
+    "Hour": "Godz. 17:30 - 19:00",
+    "Address": "Gdańsk 80-266 , al. Grunwaldzka 197",
+    "Coordinates": [
+      54.3869957,
+      18.5922208
+    ],
+    "Offers": "bilety 20 zł Kup bilet",
+    "Category": "targi, konferencje"
+  },
+  {
+    "Title": "Świąteczna zbiórka prezentów dla małych pacjentów",
+    "Hour": "",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "Wstęp wolny",
+    "Category": "okolicznościowe"
+  },
+  {
+    "Title": "Wystawa Darii Ziółkowskiej",
+    "Hour": "Godz. 10:00 -21:00",
+    "Address": "Gdańsk 80-266 , al. Grunwaldzka 197",
+    "Coordinates": [
+      54.3869957,
+      18.5922208
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "43. Przegląd Twórczości Członków SNP",
+    "Hour": "Godz. różne - sprawdź w opisie",
+    "Address": "Gdańsk 80-826 , Ogarna 27/28",
+    "Coordinates": [
+      54.3478453,
+      18.6507995
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Jarmark Bożonarodzeniowy 2026",
+    "Hour": "",
+    "Address": "Gdańsk , Targ Węglowy",
+    "Coordinates": [
+      54.3511475,
+      18.6480111
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "okolicznościowe"
+  },
+  {
+    "Title": "Święta w Hali Targowej",
+    "Hour": "Godz. 13:00",
+    "Address": "Gdańsk 80-344 , pl. Dominikański 1",
+    "Coordinates": [
+      54.3524863,
+      18.6517587
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "spektakle"
+  },
+  {
+    "Title": "I like Christmas Piano JAZZ przy świecach",
+    "Hour": "",
+    "Address": "Gdańsk 80-850 , Rajska 4C",
+    "Coordinates": [
+      54.3551595,
+      18.649029
+    ],
+    "Offers": "bilety 70-120 zł Kup bilet",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Magia Świąt na fortepianie!",
+    "Hour": "Godz. 18:00",
+    "Address": "Gdańsk 80-850 , Rajska 4C",
+    "Coordinates": [
+      54.3551595,
+      18.649029
+    ],
+    "Offers": "bilety 70 zł Kup bilet",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "XV EURO Chamber Music Festival 2026",
+    "Hour": "",
+    "Address": "",
+    "Coordinates": null,
+    "Offers": "bilety 60 zł",
+    "Category": "koncerty"
+  },
+  {
+    "Title": "Wystawa Gdańsk szkicuje. Teatr, miasto, scena",
+    "Hour": "Godz. 19:00",
+    "Address": "Gdańsk 80-818 , Wojciecha Bogusławskiego 1",
+    "Coordinates": [
+      54.3478538,
+      18.6479094
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Jarmark świąteczny - Hala Targowa",
+    "Hour": "Godz. 11:00",
+    "Address": "Gdańsk 80-344 , pl. Dominikański 1",
+    "Coordinates": [
+      54.3524863,
+      18.6517587
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "okolicznościowe"
+  },
+  {
+    "Title": "Wystawa \"Akermann / Poskovic\"",
+    "Hour": "Godz. różne - sprawdź w opisie",
+    "Address": "Gdańsk 80-831 , Targ Węglowy 6",
+    "Coordinates": [
+      54.3505993,
+      18.6490448
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "Wystawa \"80 lat Teatru Wybrzeże. 1946-2026\"",
+    "Hour": "",
+    "Address": "Gdańsk 80-858 , Wałowa 24",
+    "Coordinates": [
+      54.3576855,
+      18.6488519
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  },
+  {
+    "Title": "AUTY-biografia. rysunki Kasi Mazur | Wystawa",
+    "Hour": "Godz. 9:00",
+    "Address": "Gdańsk 80-851 , Korzenna 33/35",
+    "Coordinates": [
+      54.3539639,
+      18.6480183
+    ],
+    "Offers": "Wstęp wolny",
+    "Category": "wystawy, spotkania"
+  }
+]
