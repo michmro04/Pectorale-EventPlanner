@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeft, Calendar, Check, Clock, Coins, Compass, Sparkles } from 'lucide-react'
+import { ArrowLeft, Calendar, Check, Clock, Coins, Compass, Loader2, Sparkles } from 'lucide-react'
 import { AddressPicker, type UserLocation } from './AddressPicker'
-import { MOCK_DAY_PLAN } from '../data/mockPlan'
-import type { DayPlanResponse } from '../types/plan'
+import { postJsonToBackend } from '../utils/apiClient.ts'
 
 export interface KnownPlanPayload {
   mode: 'known'
@@ -10,17 +9,19 @@ export interface KnownPlanPayload {
   start_time: string
   end_time: string
   location: UserLocation
-  budget_pln: number          // 0 = za darmo
-  transport: string           // np. 'transport_komunikacja'
+  budget_pln: number
+  transport: string
   environment: 'any' | 'indoor' | 'outdoor'
-  interests: string[]         // wybrane kategorie aktywności
-  keyword: string             // opcjonalne doprecyzowanie, np. "koncert", "planszówki"
-  tags: string[]              // wygenerowane tagi z puli 39 tagów dla backendu
+  interests: string[]
+  keyword: string
+  tags: string[]
 }
+
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
 
 interface KnownFormProps {
   onBackToStart: () => void
-  onComplete: (plan: DayPlanResponse) => void
+  onComplete: (sessionData: PlanSessionData) => void
 }
 
 const INTEREST_OPTIONS = [
@@ -59,18 +60,15 @@ function buildTagsFromForm(params: {
 }): string[] {
   const tags = new Set<string>([params.day, params.transport])
 
-  // Pora dnia na podstawie godziny startu
   const startHour = Number(params.startTime.split(':')[0] ?? 12)
   const endHour = Number(params.endTime.split(':')[0] ?? 18)
   if (startHour < 13) tags.add('rano')
   else if (startHour < 17) tags.add('popoludnie')
   else tags.add('wieczor')
 
-  // Długość dostępnego okna czasowego (< 4h vs >= 4h)
   const durationHours = Math.max(1, endHour - startHour)
   tags.add(durationHours < 4 ? 'czas_krotki' : 'czas_dlugi')
 
-  // Budżet
   if (params.budgetPln === 0) {
     tags.add('darmowe')
   } else {
@@ -78,18 +76,15 @@ function buildTagsFromForm(params: {
     tags.add(params.budgetPln <= 30 ? 'tanie' : 'drogie')
   }
 
-  // Miejsce (w środku / na dworze)
   if (params.environment !== 'any') {
     tags.add(params.environment)
   }
 
-  // Tagi wynikające z wybranych kategorii zainteresowań
   for (const interestId of params.interests) {
     const found = INTEREST_OPTIONS.find((item) => item.id === interestId)
     found?.tags.forEach((t) => tags.add(t))
   }
 
-  // Dodatkowe wymagania (dostępność, dzieci, wózek, język, 60+)
   params.extras.forEach((t) => tags.add(t))
 
   return Array.from(tags)
@@ -131,65 +126,57 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
     setLocationError(null)
     setFormError(null)
 
-    const payload: KnownPlanPayload = {
+    const tags = buildTagsFromForm({
+      day,
+      startTime,
+      endTime,
+      budgetPln,
+      transport,
+      environment,
+      interests: selectedInterests,
+      extras: selectedExtras,
+    })
+
+    const payload = {
       mode: 'known',
       day,
       start_time: startTime,
       end_time: endTime,
-      location,
+      location: {
+        address: location.address || 'Gdańsk',
+        lat: location.lat ?? 54.372,
+        lng: location.lng ?? 18.612,
+      },
       budget_pln: budgetPln,
       transport,
       environment,
       interests: selectedInterests,
       keyword: keyword.trim(),
-      tags: buildTagsFromForm({
-        day,
-        startTime,
-        endTime,
-        budgetPln,
-        transport,
-        environment,
-        interests: selectedInterests,
-        extras: selectedExtras,
-      }),
+      tags,
+      limit: 5,
     }
 
     setIsSending(true)
-    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+    console.log('Wysyłam JSON z formularza na /api/recommendations:', payload)
 
     try {
-      const response = await fetch(`${API_URL}/api/plan/custom`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!response.ok) {
-        throw new Error(`Backend zwrócił status ${response.status}`)
-      }
-
-      const planFromBackend: DayPlanResponse = await response.json()
-      onComplete(planFromBackend)
-    } catch {
-      const startAddr = location.address || 'Gdańsk'
+      const responseData = await postJsonToBackend<BackendEventItem[]>(
+        '/api/recommendations',
+        payload
+      )
+      console.log('Odebrano odpowiedź z backendu:', responseData)
       onComplete({
-        ...MOCK_DAY_PLAN,
-        date_label: day === 'dzis' ? 'Dzisiaj' : 'Jutro',
-        start_time: startTime,
-        start_location: startAddr,
-        events: MOCK_DAY_PLAN.events.map((ev, idx) =>
-          idx === 0
-            ? {
-                ...ev,
-                transit_before: {
-                  ...ev.transit_before,
-                  from_location: startAddr,
-                  departure_time: startTime,
-                },
-              }
-            : ev
-        ),
+        events: responseData,
+        startLocation: payload.location,
+        transportTag: transport,
+        startTime,
       })
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Nie udało się połączyć z backendem. Sprawdź, czy serwer działa.'
+      setFormError(msg)
     } finally {
       setIsSending(false)
     }
@@ -218,7 +205,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        {/* 1. KIEDY I ILE MASZ CZASU */}
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Calendar className="h-5 w-5 text-accent" />
@@ -285,7 +271,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
         </section>
 
-        {/* 2. PUNKT STARTU (gotowy AddressPicker z mapą i autouzupełnianiem) */}
         <AddressPicker
           value={location}
           error={locationError}
@@ -295,7 +280,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           }}
         />
 
-        {/* 3. BUDŻET I TRANSPORT */}
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Coins className="h-5 w-5 text-accent" />
@@ -317,7 +301,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                 id="budget-range"
                 type="range"
                 min={0}
-                max={500}
+                max={200}
                 step={10}
                 value={budgetPln}
                 onChange={(e) => setBudgetPln(Number(e.target.value))}
@@ -325,7 +309,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
               />
 
               <div className="mt-2 flex flex-wrap gap-2">
-                {[0, 20, 50, 100, 200, 500].map((preset) => (
+                {[0, 20, 50, 100, 200].map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -367,14 +351,12 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
         </section>
 
-        {/* 4. CO CHCESZ ROBIĆ I DODATKOWE PREFERENCJE */}
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Sparkles className="h-5 w-5 text-accent" />
             4. Co Cię interesuje?
           </h2>
 
-          {/* Kafelki kategorii (wielokrotny wybór) */}
           <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
             {INTEREST_OPTIONS.map((item) => {
               const selected = selectedInterests.includes(item.id)
@@ -396,7 +378,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
             })}
           </div>
 
-          {/* W środku / Na dworze */}
           <div className="mt-5">
             <span className="mb-2 block text-xs font-semibold text-muted">Otoczenie</span>
             <div className="flex flex-wrap gap-2">
@@ -423,7 +404,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
             </div>
           </div>
 
-          {/* Dostępność, dzieci, język */}
           <div className="mt-5">
             <span className="mb-2 block text-xs font-semibold text-muted">
               Dodatkowe potrzeby i dostępność
@@ -449,7 +429,6 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
             </div>
           </div>
 
-          {/* Opcjonalna konkretna fraza */}
           <div className="mt-5">
             <label htmlFor="custom-keyword" className="mb-1.5 block text-xs font-semibold text-muted">
               Szukasz czegoś konkretnego? (opcjonalnie)
@@ -465,14 +444,19 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
         </section>
 
-        {formError && <p className="text-sm font-semibold text-red-600">{formError}</p>}
+        {formError && (
+          <div className="rounded-2xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm font-medium text-red-600 dark:text-red-300">
+            {formError}
+          </div>
+        )}
 
         <button
           type="submit"
           disabled={isSending}
-          className="w-full cursor-pointer rounded-2xl bg-accent py-4 text-base font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-50 sm:text-lg"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent py-4 text-base font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-50 sm:text-lg"
         >
-          {isSending ? 'Szukam dopasowanej propozycji...' : 'Pokaż moją propozycję na dziś →'}
+          {isSending && <Loader2 className="h-5 w-5 animate-spin" />}
+          {isSending ? 'Czekam na odpowiedź z backendu...' : 'Pokaż moją propozycję na dziś →'}
         </button>
       </form>
     </div>

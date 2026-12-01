@@ -1,51 +1,81 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toJpeg } from 'html-to-image'
 import { jsPDF } from 'jspdf'
 import {
-  Accessibility,
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Download,
-  ExternalLink,
   FileText,
+  Loader2,
   MapPin,
   Navigation,
   RefreshCw,
-  Sparkles,
+  Tag,
+  Ticket,
 } from 'lucide-react'
-import type { DayPlanResponse, RoadmapEvent } from '../types/plan'
+import { fetchRouteForEvent } from '../utils/apiClient'
+import type { PlanSessionData, RouteInfo } from '../types/plan'
 
 interface DayRoadmapProps {
-  plan: DayPlanResponse
+  session: PlanSessionData
   onReset: () => void
-  onSwapEvent: (eventId: string) => Promise<void>
-  onUpdateStartTime: (newStartTime: string) => Promise<void>
-  onQuickModify: (command: string) => Promise<void>
 }
 
-function formatBackendDistance(distanceKm: number | null, isFirst: boolean): string {
-  if (typeof distanceKm !== 'number') {
-    return 'brak danych'
-  }
-  const formatted = distanceKm.toLocaleString('pl-PL', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })
-  return isFirst ? `${formatted} km od startu` : `${formatted} km od poprzedniego punktu`
+const TRANSPORT_LABELS: Record<string, string> = {
+  transport_pieszo: 'Pieszo',
+  transport_rower: 'Rower',
+  transport_komunikacja: 'Komunikacja miejska',
+  transport_auto: 'Auto',
 }
 
-export function DayRoadmap({
-  plan,
-  onReset,
-  onSwapEvent,
-  onUpdateStartTime,
-  onQuickModify,
-}: DayRoadmapProps) {
+export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
+  const { events, startLocation, transportTag } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
+
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [showFullDesc, setShowFullDesc] = useState(false)
   const [editingTime, setEditingTime] = useState(false)
-  const [startTimeInput, setStartTimeInput] = useState(plan.start_time)
-  const [busyId, setBusyId] = useState<string | null>(null)
+  const [startTimeInput, setStartTimeInput] = useState(session.startTime || '12:00')
+  const [routeInfo, setRouteInfo] = useState<RouteInfo>({ status: 'loading' })
   const [isExporting, setIsExporting] = useState(false)
+
+  const currentEvent = events[currentIndex]
+
+  // Automatyczne zapytanie o trasę przy pierwszym wydarzeniu oraz po każdej podmianie kafelka
+  useEffect(() => {
+    if (!currentEvent) return
+
+    const controller = new AbortController()
+    setRouteInfo({ status: 'loading' })
+
+    fetchRouteForEvent(
+      startLocation,
+      currentEvent.Coordinates,
+      transportTag,
+      controller.signal
+    ).then((info) => {
+      if (!controller.signal.aborted) {
+        setRouteInfo(info)
+      }
+    })
+
+    return () => controller.abort()
+  }, [currentIndex, currentEvent, startLocation, transportTag])
+
+  const handleSwapEvent = () => {
+    if (events.length <= 1) return
+    setShowFullDesc(false)
+    setCurrentIndex((prev) => (prev + 1) % events.length)
+  }
+
+  const getExportBgColor = () => {
+    const cssBg = getComputedStyle(document.documentElement)
+      .getPropertyValue('--theme-bg')
+      .trim()
+    return cssBg || '#f6f7fb'
+  }
 
   const handleExportJpg = async () => {
     if (!roadmapRef.current) return
@@ -53,10 +83,10 @@ export function DayRoadmap({
     try {
       const dataUrl = await toJpeg(roadmapRef.current, {
         quality: 0.95,
-        backgroundColor: '#f6f7fb',
+        backgroundColor: getExportBgColor(),
       })
       const link = document.createElement('a')
-      link.download = `plan-gdansk-${plan.date_label}.jpg`
+      link.download = 'propozycja-gdansk.jpg'
       link.href = dataUrl
       link.click()
     } finally {
@@ -70,29 +100,39 @@ export function DayRoadmap({
     try {
       const dataUrl = await toJpeg(roadmapRef.current, {
         quality: 0.95,
-        backgroundColor: '#f6f7fb',
+        backgroundColor: getExportBgColor(),
       })
       const pdf = new jsPDF('p', 'mm', 'a4')
       const pageWidth = pdf.internal.pageSize.getWidth()
       const imgProps = pdf.getImageProperties(dataUrl)
       const imgHeight = (imgProps.height * pageWidth) / imgProps.width
       pdf.addImage(dataUrl, 'JPEG', 0, 0, pageWidth, imgHeight)
-      pdf.save(`plan-gdansk-${plan.date_label}.pdf`)
+      pdf.save('propozycja-gdansk.pdf')
     } finally {
       setIsExporting(false)
     }
   }
 
-  const handleTimeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setBusyId('retime')
-    try {
-      await onUpdateStartTime(startTimeInput)
-      setEditingTime(false)
-    } finally {
-      setBusyId(null)
-    }
+  if (!currentEvent) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 text-center">
+        <p className="text-lg font-semibold">Brak wydarzeń spełniających wybrane kryteria.</p>
+        <button
+          type="button"
+          onClick={onReset}
+          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Wróć i zmień odpowiedzi
+        </button>
+      </div>
+    )
   }
+
+  const transportLabel = TRANSPORT_LABELS[transportTag] || 'Dojazd'
+  const isIndoor = currentEvent.Tags?.includes('indoor')
+  const isOutdoor = currentEvent.Tags?.includes('outdoor')
+  const hasLongDescription = (currentEvent.Description || '').length > 280
 
   return (
     <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-8">
@@ -104,7 +144,7 @@ export function DayRoadmap({
           className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
-          Nowy plan
+          Nowe wyszukiwanie
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -129,61 +169,33 @@ export function DayRoadmap({
         </div>
       </div>
 
-      {/* Szybkie polecenia modyfikacji */}
-      <div className="mb-8 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-surface p-4">
-        <span className="mr-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-          <Sparkles className="h-4 w-4" />
-          Dostosuj propozycję:
-        </span>
-        {[
-          { label: 'Coś bliżej', cmd: 'cos_blizej' },
-          { label: 'Bez wieczoru', cmd: 'bez_wieczoru' },
-          { label: 'Taniej', cmd: 'taniej' },
-          { label: 'Plan B (pada deszcz)', cmd: 'plan_b_deszcz' },
-        ].map((chip) => (
-          <button
-            key={chip.cmd}
-            type="button"
-            disabled={busyId !== null}
-            onClick={async () => {
-              setBusyId(chip.cmd)
-              try {
-                await onQuickModify(chip.cmd)
-              } finally {
-                setBusyId(null)
-              }
-            }}
-            className="cursor-pointer rounded-full border border-border bg-bg px-3.5 py-1.5 text-xs font-semibold hover:border-accent disabled:opacity-50"
-          >
-            {chip.label}
-          </button>
-        ))}
-      </div>
-
       {/* Obszar eksportowany do JPG / PDF */}
       <div ref={roadmapRef} className="rounded-3xl bg-bg p-2 sm:p-4">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
-              Twój plan • {plan.date_label}
+              Najlepsze dopasowanie • Propozycja {currentIndex + 1} z {events.length}
             </span>
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Propozycja na dziś w Gdańsku</h1>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Twoja propozycja w Gdańsku</h1>
           </div>
 
           {!editingTime ? (
             <button
               type="button"
-              onClick={() => {
-                setStartTimeInput(plan.start_time)
-                setEditingTime(true)
-              }}
+              onClick={() => setEditingTime(true)}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium hover:border-accent"
             >
               <Clock className="h-4 w-4 text-accent" />
-              Start: <strong>{plan.start_time}</strong> (zmień godzinę)
+              Wyjście: <strong>{startTimeInput}</strong> (zmień)
             </button>
           ) : (
-            <form onSubmit={handleTimeSubmit} className="flex items-center gap-2">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                setEditingTime(false)
+              }}
+              className="flex items-center gap-2"
+            >
               <input
                 type="time"
                 value={startTimeInput}
@@ -192,10 +204,9 @@ export function DayRoadmap({
               />
               <button
                 type="submit"
-                disabled={busyId === 'retime'}
                 className="cursor-pointer rounded-xl bg-accent px-3 py-1.5 text-sm font-semibold text-white"
               >
-                Przelicz
+                Zapisz
               </button>
             </form>
           )}
@@ -203,115 +214,172 @@ export function DayRoadmap({
 
         {/* PIONOWA OŚ CZASU */}
         <div className="relative mx-auto flex max-w-3xl flex-col items-center">
+          {/* Pionowa linia przez środek */}
           <div
             aria-hidden="true"
             className="absolute top-4 bottom-4 left-1/2 w-1 -translate-x-1/2 rounded-full bg-accent/30"
           />
 
-          {plan.events.map((event: RoadmapEvent, idx: number) => {
-            const distanceText = formatBackendDistance(event.distance_km, idx === 0)
+          <div className="relative z-10 flex w-full flex-col items-center">
+            {/* PUNKT STARTOWY + GODZINA WYJŚCIA */}
+            <div className="my-3 flex flex-col items-center">
+              <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
+                <span className="rounded-md bg-accent px-2 py-0.5 text-white">
+                  {startTimeInput}
+                </span>
+                <MapPin className="h-4 w-4 shrink-0 text-accent" />
+                <span>
+                  Start z: <strong>{startLocation.address || 'Gdańsk'}</strong>
+                </span>
+              </div>
 
-            return (
-              <div key={event.id} className="relative z-10 flex w-full flex-col items-center">
-                {/* PUNKT WYJŚCIA + DOJSĆIE / DOJAZD Z BACKENDU */}
-                <div className="my-3 flex flex-col items-center">
-                  <div className="flex items-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
-                    <span className="rounded-md bg-accent px-2 py-0.5 text-white">
-                      {event.transit_before.departure_time}
-                    </span>
-                    <MapPin className="h-4 w-4 shrink-0 text-accent" />
-                    <span>
-                      {idx === 0 ? 'Start z: ' : 'Ruszamy z: '}
-                      <strong>{event.transit_before.from_location}</strong>
-                    </span>
-                  </div>
-
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+              {/* ODCINEK TRASY DO WYDARZENIA */}
+              <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent">
+                {routeInfo.status === 'loading' ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>{transportLabel}: przeliczam trasę na backendzie...</span>
+                  </>
+                ) : routeInfo.status === 'ready' ? (
+                  <>
                     <Navigation className="h-3.5 w-3.5" />
-                    {distanceText} • {event.transit_before.mode_label} → dotarcie o{' '}
-                    {event.transit_before.arrival_time}
+                    <span>
+                      {transportLabel}
+                      {typeof routeInfo.durationMin === 'number'
+                        ? ` • ok. ${routeInfo.durationMin} min`
+                        : ''}
+                      {typeof routeInfo.distanceKm === 'number'
+                        ? ` (${routeInfo.distanceKm.toLocaleString('pl-PL')} km)`
+                        : ''}
+                      {routeInfo.summary ? ` • ${routeInfo.summary}` : ''}
+                    </span>
+                  </>
+                ) : routeInfo.status === 'no_coords' ? (
+                  <>
+                    <Navigation className="h-3.5 w-3.5" />
+                    <span>{transportLabel} • brak dokładnych współrzędnych miejsca</span>
+                  </>
+                ) : (
+                  <>
+                    <Navigation className="h-3.5 w-3.5" />
+                    <span>{transportLabel} • trasa zostanie wyliczona przez moduł routingu</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* PROSTOKĄT WYDARZENIA */}
+            <article className="my-2 w-full rounded-2xl border-2 border-border bg-surface p-5 shadow-md transition hover:border-accent sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
+                    {currentEvent.Category || 'Wydarzenie'}
+                  </span>
+                  <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
+                    {currentEvent.Hour || 'brak danych'}
+                  </span>
+                  {(isIndoor || isOutdoor) && (
+                    <span className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-muted">
+                      {isIndoor ? 'Pod dachem' : 'Na zewnątrz'}
+                    </span>
+                  )}
+                  <span className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-muted">
+                    Dopasowanie: <strong>{currentEvent.score}</strong>
+                  </span>
+                </div>
+
+                {/* PRZYCISK PODMIANY KAFELKA */}
+                <button
+                  type="button"
+                  disabled={events.length <= 1}
+                  onClick={handleSwapEvent}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-accent bg-accent-soft/50 px-3.5 py-2 text-xs font-bold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  Zamień wydarzenie
+                </button>
+              </div>
+
+              <h2 className="mt-4 text-xl font-bold sm:text-2xl">{currentEvent.Title}</h2>
+
+              {/* KLUCZOWE INFORMACJE: GDZIE, KIEDY, CENA */}
+              <div className="mt-4 grid gap-3 rounded-xl border border-border bg-bg p-4 text-sm sm:grid-cols-3">
+                <div className="flex items-start gap-2">
+                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <div>
+                    <span className="block text-xs text-muted">Godzina</span>
+                    <strong>{currentEvent.Hour || 'brak danych'}</strong>
                   </div>
                 </div>
 
-                {/* PROSTOKĄT WYDARZENIA */}
-                <article className="my-2 w-full rounded-2xl border-2 border-border bg-surface p-5 shadow-md transition hover:border-accent sm:p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-white">
-                          {event.start_time} – {event.end_time}
-                        </span>
-                        <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                          {event.category}
-                        </span>
-                        <span className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-muted">
-                          {event.is_indoor ? 'Pod dachem' : 'Na zewnątrz'}
-                        </span>
-                      </div>
+                <div className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <div>
+                    <span className="block text-xs text-muted">Adres</span>
+                    <strong>{currentEvent.Address || 'brak danych'}</strong>
+                  </div>
+                </div>
 
-                      <h2 className="mt-3 text-xl font-bold sm:text-2xl">{event.title}</h2>
-                      <p className="mt-1 text-sm text-muted">
-                        <strong>{event.location_name}</strong> • {event.address}
-                      </p>
-                    </div>
+                <div className="flex items-start gap-2">
+                  <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <div>
+                    <span className="block text-xs text-muted">Wstęp / Bilety</span>
+                    <strong>{currentEvent.Offers || 'brak danych'}</strong>
+                  </div>
+                </div>
+              </div>
 
+              {/* OPIS WYDARZENIA */}
+              {currentEvent.Description && (
+                <div className="mt-4">
+                  <p
+                    className={`text-sm leading-relaxed text-muted ${
+                      !showFullDesc && hasLongDescription ? 'line-clamp-4' : ''
+                    }`}
+                  >
+                    {currentEvent.Description}
+                  </p>
+                  {hasLongDescription && (
                     <button
                       type="button"
-                      disabled={busyId === event.id}
-                      onClick={async () => {
-                        setBusyId(event.id)
-                        try {
-                          await onSwapEvent(event.id)
-                        } finally {
-                          setBusyId(null)
-                        }
-                      }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-bg px-3 py-2 text-xs font-semibold hover:border-accent disabled:opacity-50"
+                      onClick={() => setShowFullDesc((prev) => !prev)}
+                      className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-accent hover:underline"
                     >
-                      <RefreshCw
-                        className={`h-3.5 w-3.5 ${busyId === event.id ? 'animate-spin' : ''}`}
-                      />
-                      Inna propozycja
+                      {showFullDesc ? (
+                        <>
+                          Zwiń opis <ChevronUp className="h-3.5 w-3.5" />
+                        </>
+                      ) : (
+                        <>
+                          Pokaż pełny opis <ChevronDown className="h-3.5 w-3.5" />
+                        </>
+                      )}
                     </button>
-                  </div>
+                  )}
+                </div>
+              )}
 
-                  <div className="mt-4 grid gap-2 border-t border-border pt-4 text-xs sm:grid-cols-3 sm:text-sm">
-                    <div>
-                      <span className="text-muted">Koszt: </span>
-                      <strong>{event.price}</strong>
-                    </div>
-                    <div>
-                      <span className="text-muted">Odległość: </span>
-                      <strong>{distanceText}</strong>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Accessibility className="h-4 w-4 shrink-0 text-accent" />
-                      <span>{event.accessibility}</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-3">
-                    <a
-                      href={event.source_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent underline hover:opacity-80"
+              {/* TAGI WYDARZENIA */}
+              {currentEvent.Tags?.length > 0 && (
+                <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-4">
+                  <Tag className="mr-1 h-3.5 w-3.5 text-muted" />
+                  {currentEvent.Tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-medium text-muted"
                     >
-                      Zobacz źródło wydarzenia
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </article>
-              </div>
-            )
-          })}
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </article>
 
-          {plan.events.length > 0 && (
-            <div className="relative z-10 mt-3 rounded-full border-2 border-border bg-surface px-4 py-1.5 text-xs font-semibold text-muted">
-              Koniec o {plan.events[plan.events.length - 1].end_time} •{' '}
-              {plan.events[plan.events.length - 1].location_name}
+            {/* PUNKT KOŃCOWY OSI */}
+            <div className="mt-3 rounded-full border-2 border-border bg-surface px-4 py-1.5 text-xs font-semibold text-muted">
+              Cel: {currentEvent.Address || currentEvent.Title}
             </div>
-          )}
+          </div>
         </div>
       </div>
     </div>

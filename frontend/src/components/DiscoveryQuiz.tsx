@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
+import { postJsonToBackend } from '../utils/apiClient.ts'
 import {
   QUIZ_QUESTIONS,
   type ChoiceKey,
   type QuizOption,
   type QuizQuestion,
 } from '../data/quizQuestions'
-import type { DayPlanResponse } from '../types/plan'
-import { MOCK_DAY_PLAN } from '../data/mockPlan'
 import { AddressPicker, type UserLocation } from './AddressPicker'
 
 export type { UserLocation }
@@ -24,9 +23,11 @@ export interface QuizPayload {
   answers: Record<number, AnswerRecord>
 }
 
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
+
 interface DiscoveryQuizProps {
   onBackToStart: () => void
-  onComplete: (plan: DayPlanResponse) => void
+  onComplete: (sessionData: PlanSessionData) => void
 }
 
 function getVisibleQuestions(answers: Record<number, AnswerRecord>): QuizQuestion[] {
@@ -53,6 +54,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   const [location, setLocation] = useState<UserLocation>({ address: '', lat: null, lng: null })
   const [locationError, setLocationError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
+  const [apiError, setApiError] = useState<string | null>(null)
 
   const visibleQuestions = getVisibleQuestions(answers)
   const currentQuestion = visibleQuestions[step]
@@ -64,6 +66,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       return
     }
     setLocationError(null)
+    setApiError(null)
 
     const updatedAnswers = pruneAnswers({
       ...answers,
@@ -83,46 +86,42 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       .map((q) => updatedAnswers[q.id]?.tag)
       .filter((t): t is string => Boolean(t))
 
-    const payload: QuizPayload = {
+    const payload = {
       mode: 'quiz',
-      location,
+      location: {
+        address: location.address || 'Gdańsk',
+        lat: location.lat ?? 54.372,
+        lng: location.lng ?? 18.612,
+      },
       tags,
+      limit: 5,
       answers: updatedAnswers,
     }
 
     setIsSending(true)
-    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
+    console.log('Wysyłam JSON z quizu na /api/recommendations:', payload)
 
     try {
-      const response = await fetch(`${API_URL}/api/quiz`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
+      const responseData = await postJsonToBackend<BackendEventItem[]>(
+        '/api/recommendations',
+        payload
+      )
+      console.log('Odebrano odpowiedź z backendu:', responseData)
+      const transportTag =
+        tags.find((t) => t.startsWith('transport_')) || 'transport_komunikacja'
 
-      if (!response.ok) {
-        throw new Error(`Backend zwrócił status ${response.status}`)
-      }
-
-      const planFromBackend: DayPlanResponse = await response.json()
-      onComplete(planFromBackend)
-    } catch {
-      const startAddr = location.address || 'Gdańsk'
       onComplete({
-        ...MOCK_DAY_PLAN,
-        start_location: startAddr,
-        events: MOCK_DAY_PLAN.events.map((ev, i) =>
-          i === 0
-            ? {
-                ...ev,
-                transit_before: {
-                  ...ev.transit_before,
-                  from_location: startAddr,
-                },
-              }
-            : ev
-        ),
+        events: responseData,
+        startLocation: payload.location,
+        transportTag,
+        startTime: '12:00',
       })
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Nie udało się połączyć z backendem. Sprawdź, czy serwer działa.'
+      setApiError(msg)
     } finally {
       setIsSending(false)
     }
@@ -130,6 +129,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
 
   const handleBack = () => {
     setLocationError(null)
+    setApiError(null)
     if (step === 0) {
       onBackToStart()
     } else {
@@ -145,7 +145,8 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         <button
           type="button"
           onClick={handleBack}
-          className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink"
+          disabled={isSending}
+          className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink disabled:opacity-50"
         >
           <ArrowLeft className="h-4 w-4" />
           {step === 0 ? 'Wróć do wyboru' : 'Poprzednie pytanie'}
@@ -210,6 +211,19 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
           )
         })}
       </div>
+
+      {isSending && (
+        <div className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-accent">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          Wysyłam odpowiedzi i czekam na plan z backendu...
+        </div>
+      )}
+
+      {apiError && (
+        <div className="mt-6 rounded-2xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm font-medium text-red-600 dark:text-red-300">
+          {apiError}
+        </div>
+      )}
     </div>
   )
 }

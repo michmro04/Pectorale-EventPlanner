@@ -140,3 +140,42 @@ html[data-font-size='large'] .quiz-tile-label {
 html[data-font-size='large'] .quiz-tile-label--long {
   font-size: clamp(0.85rem, 8.2cqi, 1.85rem);
 }
+
+/* ---------- Telefon (< 640 px) ---------- */
+@media (max-width: 639px) {
+  .quiz-row {
+    flex-direction: column;
+  }
+
+  .quiz-tile {
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 4rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+  }
+
+  .quiz-tile-badge {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+  }
+
+  .quiz-tile-label,
+  .quiz-tile-label--long,
+  html[data-font-size] .quiz-tile-label,
+  html[data-font-size] .quiz-tile-label--long {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  /* iOS powiększa stronę po kliknięciu w pole tekstowe z czcionką < 16 px */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}

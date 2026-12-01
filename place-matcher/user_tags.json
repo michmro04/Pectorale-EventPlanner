@@ -1,0 +1,92 @@
+{
+    "mode": "quiz",
+    "location": {
+        "address": "Chełm",
+        "lat": 54.3396,
+        "lng": 18.6223
+    },
+    "tags": [
+        "wiek_ponizej_60",
+        "kobieta",
+        "czas_krotki",
+        "rano",
+        "dzis",
+        "outdoor",
+        "blisko",
+        "transport_rower",
+        "dostepnosc",
+        "aktywnie",
+        "uczestnik",
+        "platne",
+        "drogie",
+        "grupa",
+        "bez_dzieci",
+        "jezyk_obcy"
+    ],
+    "answers": {
+        "1": {
+            "choice": "A",
+            "tag": "wiek_ponizej_60"
+        },
+        "2": {
+            "choice": "A",
+            "tag": "kobieta"
+        },
+        "3": {
+            "choice": "A",
+            "tag": "czas_krotki"
+        },
+        "4": {
+            "choice": "A",
+            "tag": "rano"
+        },
+        "6": {
+            "choice": "A",
+            "tag": "dzis"
+        },
+        "7": {
+            "choice": "A",
+            "tag": "outdoor"
+        },
+        "8": {
+            "choice": "A",
+            "tag": "blisko"
+        },
+        "9": {
+            "choice": "A",
+            "tag": "dostepnosc"
+        },
+        "10": {
+            "choice": "B",
+            "tag": "aktywnie"
+        },
+        "11": {
+            "choice": "B",
+            "tag": "uczestnik"
+        },
+        "12": {
+            "choice": "B",
+            "tag": "platne"
+        },
+        "13": {
+            "choice": "B",
+            "tag": "drogie"
+        },
+        "14": {
+            "choice": "B",
+            "tag": "grupa"
+        },
+        "15": {
+            "choice": "B",
+            "tag": "bez_dzieci"
+        },
+        "18": {
+            "choice": "B",
+            "tag": "jezyk_obcy"
+        },
+        "19": {
+            "choice": "C",
+            "tag": "transport_rower"
+        }
+    }
+}
