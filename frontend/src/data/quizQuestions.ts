@@ -49,9 +49,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Ile masz lat?',
     questionUk: 'Скільки тобі років?',
     options: [
-      { choice: 'A', label: 'Poniżej 40', labelUk: 'До 40', tag: 'wiek_ponizej_60' },
-      { choice: 'B', label: '40–59', labelUk: '40–59', tag: 'wiek_40_plus' },
-      { choice: 'C', label: '60 i więcej', labelUk: '60 і більше', tag: 'wiek_60_plus' },
+      { choice: 'A', label: 'Poniżej 26 lat', labelUk: 'До 26 років', tag: 'wiek_ponizej_26' },
+      { choice: 'B', label: '26–59 lat', labelUk: '26–59 років', tag: 'wiek_26_60' },
+      { choice: 'C', label: '60 lat i więcej', labelUk: '60 років і більше', tag: 'wiek_60_plus' },
     ],
   },
   {
@@ -204,8 +204,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     questionUk: 'Якщо платно, то скільки?',
     condition: { questionId: 12, choice: 'B' },
     options: [
-      { choice: 'A', label: 'Do 30 zł', labelUk: 'До 30 зл', tag: 'tanie' },
-      { choice: 'B', label: 'Od 50 zł', labelUk: 'Від 50 зл', tag: 'drogie' },
+      { choice: 'A', label: 'Do 50 zł', labelUk: 'До 50 зл', tag: 'tanie' },
+      { choice: 'B', label: 'Powyżej 50 zł', labelUk: 'Понад 50 зл', tag: 'drogie' },
     ],
   },
   {
@@ -225,6 +225,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     categoryUk: 'Компанія',
     question: 'Idziesz z dziećmi?',
     questionUk: 'Ідеш із дітьми?',
+    condition: { questionId: 14, choice: 'B' },
     options: [
       { choice: 'A', label: 'Tak', labelUk: 'Так', tag: 'z_dziecmi' },
       { choice: 'B', label: 'Nie', labelUk: 'Ні', tag: 'bez_dzieci' },
@@ -248,7 +249,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     categoryUk: 'Компанія',
     question: 'Potrzebujesz miejsca na wózek?',
     questionUk: 'Чи потрібне місце для дитячого візка?',
-    condition: { questionId: 15, choice: 'A' },
+    condition: { questionId: 16, choice: 'A' },
     options: [
       { choice: 'A', label: 'Tak', labelUk: 'Так', tag: 'wozek' },
       { choice: 'B', label: 'Nie', labelUk: 'Ні', tag: null },

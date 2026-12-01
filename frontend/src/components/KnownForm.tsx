@@ -59,7 +59,7 @@ function buildTagsFromForm(params: {
     tags.add('darmowe')
   } else {
     tags.add('platne')
-    tags.add(params.budgetPln <= 30 ? 'tanie' : 'drogie')
+    tags.add(params.budgetPln <= 50 ? 'tanie' : 'drogie')
   }
 
   if (params.environment !== 'any') {

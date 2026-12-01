@@ -14,7 +14,8 @@
       "kobieta",
       "popoludnie",
       "widz",
-      "platne"
+      "platne",
+      "tanie"
     ]
   },
   {
@@ -31,7 +32,8 @@
     "Tags": [
       "wieczor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -48,7 +50,8 @@
     "Tags": [
       "wieczor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -65,7 +68,8 @@
     "Tags": [
       "wieczor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -82,7 +86,8 @@
     "Tags": [
       "wieczor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -100,7 +105,8 @@
       "wieczor",
       "dzis",
       "indoor",
-      "platne"
+      "platne",
+      "tanie"
     ]
   },
   {
@@ -139,6 +145,7 @@
       "dzis",
       "indoor",
       "platne",
+      "drogie",
       "z_dziecmi",
       "dzieci_starsze"
     ]
@@ -178,7 +185,8 @@
       "wieczor",
       "dzis",
       "indoor",
-      "platne"
+      "platne",
+      "tanie"
     ]
   },
   {
@@ -224,7 +232,6 @@
     "Offers": "Wstęp wolny",
     "Category": "targi, konferencje",
     "Tags": [
-      "wiek_ponizej_60",
       "popoludnie",
       "uczestnik",
       "darmowe"
@@ -343,7 +350,8 @@
     "Tags": [
       "wieczor",
       "indoor",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -438,7 +446,8 @@
     "Tags": [
       "wieczor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -456,7 +465,8 @@
       "wieczor",
       "indoor",
       "widz",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -474,6 +484,7 @@
       "wieczor",
       "widz",
       "platne",
+      "drogie",
       "jezyk_pl"
     ]
   },
@@ -488,7 +499,8 @@
     "Tags": [
       "wieczor",
       "uczestnik",
-      "platne"
+      "platne",
+      "tanie"
     ]
   },
   {
@@ -522,7 +534,8 @@
     "Tags": [
       "wieczor",
       "uczestnik",
-      "platne"
+      "platne",
+      "drogie"
     ]
   },
   {
@@ -556,6 +569,7 @@
       "wieczor",
       "uczestnik",
       "platne",
+      "tanie",
       "grupa"
     ]
   },
@@ -575,7 +589,8 @@
       "wieczor",
       "spokojnie",
       "uczestnik",
-      "platne"
+      "platne",
+      "drogie"
     ]
   }
 ]

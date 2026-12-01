@@ -31,8 +31,8 @@ interface DayRoadmapProps {
 }
 
 const TAG_LABELS_UK: Record<string, string> = {
-  wiek_ponizej_60: 'до 60 років',
-  wiek_40_plus: '40+',
+  wiek_ponizej_26: 'до 26 років',
+  wiek_26_60: '26–59 років',
   wiek_60_plus: '60+',
   kobieta: 'для жінок',
   mezczyzna: 'для чоловіків',
@@ -55,8 +55,8 @@ const TAG_LABELS_UK: Record<string, string> = {
   uczestnik: 'учасник',
   darmowe: 'безкоштовно',
   platne: 'платно',
-  tanie: 'до 30 зл',
-  drogie: 'від 50 зл',
+  tanie: 'до 50 зл',
+  drogie: 'понад 50 зл',
   solo: 'соло',
   grupa: 'компанією',
   z_dziecmi: 'з дітьми',

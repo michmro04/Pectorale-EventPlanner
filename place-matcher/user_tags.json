@@ -6,7 +6,7 @@
         "lng": 18.6223
     },
     "tags": [
-        "wiek_ponizej_60",
+        "wiek_ponizej_26",
         "kobieta",
         "czas_krotki",
         "rano",
@@ -26,7 +26,7 @@
     "answers": {
         "1": {
             "choice": "A",
-            "tag": "wiek_ponizej_60"
+            "tag": "wiek_ponizej_26"
         },
         "2": {
             "choice": "A",
