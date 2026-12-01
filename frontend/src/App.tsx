@@ -41,6 +41,7 @@ function AppContent() {
       {screen === 'result' && session && (
         <DayRoadmap
           session={session}
+          onSessionChange={setSession}
           onReset={() => {
             setSession(null)
             setScreen('start')
