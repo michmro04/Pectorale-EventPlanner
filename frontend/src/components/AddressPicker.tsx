@@ -359,7 +359,7 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
       </div>
 
       <div className="relative isolate z-0 mt-4 overflow-hidden rounded-2xl border border-border">
-        <div ref={mapContainerRef} className="h-48 w-full sm:h-56" />
+        <div ref={mapContainerRef} className="h-72 w-full sm:h-96" />
       </div>
 
       {geoStatus && <p className="mt-2 text-xs text-muted">{geoStatus}</p>}

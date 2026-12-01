@@ -1,7 +1,7 @@
 """
     # Wiek
-    "wiek_ponizej_60",
-    "wiek_40_plus",
+    "wiek_ponizej_26",
+    "wiek_26_60",
     "wiek_60_plus",
     # Płeć
     "kobieta",

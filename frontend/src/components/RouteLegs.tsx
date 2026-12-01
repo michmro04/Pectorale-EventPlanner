@@ -1,5 +1,6 @@
 import { Bike, Bus, Car, Footprints, Ship, TrainFront, TramFront } from 'lucide-react'
 import type { RouteLeg } from '../types/plan'
+import { useLanguage, type Lang } from '../i18n/LanguageContext'
 
 interface RouteLegsProps {
   legs: RouteLeg[]
@@ -9,16 +10,24 @@ interface RouteLegsProps {
 
 const RAIL_MODES = ['RAIL', 'REGIONAL_RAIL', 'REGIONAL_FAST_RAIL', 'LONG_DISTANCE', 'HIGHSPEED_RAIL', 'NIGHT_RAIL']
 
-function legLabel(mode: string): string {
-  if (mode === 'WALK') return 'Pieszo'
-  if (mode === 'BIKE' || mode === 'RENTAL') return 'Rower'
-  if (mode === 'CAR' || mode === 'CAR_PARKING' || mode === 'CAR_DROPOFF') return 'Auto'
-  if (mode === 'TRAM') return 'Tramwaj'
-  if (mode === 'BUS' || mode === 'COACH') return 'Autobus'
-  if (mode === 'SUBURBAN') return 'SKM / PKM'
-  if (mode === 'FERRY') return 'Tramwaj wodny'
-  if (RAIL_MODES.includes(mode)) return 'Pociąg'
-  return 'Przejazd'
+const LABELS = {
+  pl: { walk: 'Pieszo', bike: 'Rower', car: 'Auto', tram: 'Tramwaj', bus: 'Autobus', skm: 'SKM / PKM',
+        ferry: 'Tramwaj wodny', rail: 'Pociąg', other: 'Przejazd', to: 'do', getOff: 'wysiadka' },
+  uk: { walk: 'Пішки', bike: 'Велосипед', car: 'Авто', tram: 'Трамвай', bus: 'Автобус', skm: 'SKM / PKM',
+        ferry: 'Водний трамвай', rail: 'Поїзд', other: 'Поїздка', to: 'до', getOff: 'вихід' },
+}
+
+function legLabel(mode: string, lang: Lang): string {
+  const labels = LABELS[lang]
+  if (mode === 'WALK') return labels.walk
+  if (mode === 'BIKE' || mode === 'RENTAL') return labels.bike
+  if (mode === 'CAR' || mode === 'CAR_PARKING' || mode === 'CAR_DROPOFF') return labels.car
+  if (mode === 'TRAM') return labels.tram
+  if (mode === 'BUS' || mode === 'COACH') return labels.bus
+  if (mode === 'SUBURBAN') return labels.skm
+  if (mode === 'FERRY') return labels.ferry
+  if (RAIL_MODES.includes(mode)) return labels.rail
+  return labels.other
 }
 
 function LegIcon({ mode }: { mode: string }) {
@@ -46,6 +55,9 @@ function formatDistance(distanceM: number | null): string {
 }
 
 export function RouteLegs({ legs, startLabel, endLabel }: RouteLegsProps) {
+  const { lang } = useLanguage()
+  const labels = LABELS[lang]
+
   return (
     <ol className="mt-3 w-full max-w-xl space-y-2 rounded-2xl border border-border bg-surface p-3 text-left text-sm shadow-sm sm:p-4">
       {legs.map((leg, idx) => {
@@ -61,7 +73,7 @@ export function RouteLegs({ legs, startLabel, endLabel }: RouteLegsProps) {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 font-semibold">
-                <span>{legLabel(leg.mode)}</span>
+                <span>{legLabel(leg.mode, lang)}</span>
                 {isVehicle && (
                   <span
                     className="rounded-md bg-accent px-1.5 py-0.5 text-xs font-bold text-white"
@@ -76,7 +88,7 @@ export function RouteLegs({ legs, startLabel, endLabel }: RouteLegsProps) {
                 </span>
               </div>
               <p className="mt-0.5 text-xs break-words text-muted">
-                {isVehicle ? `${from} → ${to} (wysiadka ${leg.endTime})` : `do: ${to}`}
+                {isVehicle ? `${from} → ${to} (${labels.getOff} ${leg.endTime})` : `${labels.to}: ${to}`}
               </p>
             </div>
           </li>

@@ -9,7 +9,10 @@ TAGGED_EVENTS_FILE = (
 )
 
 EXCLUSIVE_PAIRS = {
-    frozenset({"wiek_ponizej_60", "wiek_60_plus"}),
+    frozenset({"wiek_ponizej_26", "wiek_26_60"}),
+    frozenset({"wiek_ponizej_26", "wiek_60_plus"}),
+    frozenset({"wiek_26_60", "wiek_60_plus"}),
+    frozenset({"tanie", "drogie"}),
     frozenset({"czas_krotki", "czas_dlugi"}),
     frozenset({"rano", "popoludnie"}),
     frozenset({"rano", "wieczor"}),

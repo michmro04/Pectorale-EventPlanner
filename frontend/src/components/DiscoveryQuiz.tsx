@@ -109,6 +109,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         startLocation: payload.location,
         transportTag,
         startTime: '12:00',
+        dayTag: tags.includes('jutro') ? 'jutro' : 'dzis',
       })
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.backendErrorFallback

@@ -59,7 +59,7 @@ function buildTagsFromForm(params: {
     tags.add('darmowe')
   } else {
     tags.add('platne')
-    tags.add(params.budgetPln <= 30 ? 'tanie' : 'drogie')
+    tags.add(params.budgetPln <= 50 ? 'tanie' : 'drogie')
   }
 
   if (params.environment !== 'any') {
@@ -157,6 +157,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         startLocation: payload.location,
         transportTag: transport,
         startTime,
+        dayTag: day,
       })
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.backendErrorFallback
