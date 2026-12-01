@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LanguageProvider } from './i18n/LanguageContext'
 import { AccessibilityBar } from './components/AccessibilityBar'
 import { StartChoice } from './components/StartChoice'
 import { KnownForm } from './components/KnownForm'
@@ -8,7 +9,7 @@ import type { PlanSessionData } from './types/plan'
 
 type Screen = 'start' | 'known' | 'quiz' | 'result'
 
-export default function App() {
+function AppContent() {
   const [screen, setScreen] = useState<Screen>('start')
   const [session, setSession] = useState<PlanSessionData | null>(null)
 
@@ -47,5 +48,13 @@ export default function App() {
         />
       )}
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppContent />
+    </LanguageProvider>
   )
 }

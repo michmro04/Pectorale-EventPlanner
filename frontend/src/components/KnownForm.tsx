@@ -1,23 +1,9 @@
 import { useState } from 'react'
 import { ArrowLeft, Calendar, Check, Clock, Coins, Compass, Loader2, Sparkles } from 'lucide-react'
 import { AddressPicker, type UserLocation } from './AddressPicker'
-import { postJsonToBackend } from '../utils/apiClient.ts'
-
-export interface KnownPlanPayload {
-  mode: 'known'
-  day: 'dzis' | 'jutro'
-  start_time: string
-  end_time: string
-  location: UserLocation
-  budget_pln: number
-  transport: string
-  environment: 'any' | 'indoor' | 'outdoor'
-  interests: string[]
-  keyword: string
-  tags: string[]
-}
-
+import { postJsonToBackend } from '../utils/apiClient'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
+import { useLanguage } from '../i18n/LanguageContext'
 
 interface KnownFormProps {
   onBackToStart: () => void
@@ -25,27 +11,27 @@ interface KnownFormProps {
 }
 
 const INTEREST_OPTIONS = [
-  { id: 'kultura', label: 'Kultura i wystawy', tags: ['spokojnie', 'widz'] },
-  { id: 'muzyka', label: 'Koncerty i muzyka', tags: ['widz'] },
-  { id: 'warsztaty', label: 'Warsztaty i rękodzieło', tags: ['uczestnik'] },
-  { id: 'sport', label: 'Sport i ruch', tags: ['aktywnie'] },
-  { id: 'spacer', label: 'Spacer i zwiedzanie', tags: ['aktywnie', 'outdoor'] },
-  { id: 'integracja', label: 'Spotkania i gry (ludzie)', tags: ['uczestnik', 'grupa'] },
+  { id: 'kultura', label: 'Kultura i wystawy', labelUk: 'Культура та виставки', tags: ['spokojnie', 'widz'] },
+  { id: 'muzyka', label: 'Koncerty i muzyka', labelUk: 'Концерти та музика', tags: ['widz'] },
+  { id: 'warsztaty', label: 'Warsztaty i rękodzieło', labelUk: 'Майстер-класи та рукоділля', tags: ['uczestnik'] },
+  { id: 'sport', label: 'Sport i ruch', labelUk: 'Спорт і рух', tags: ['aktywnie'] },
+  { id: 'spacer', label: 'Spacer i zwiedzanie', labelUk: 'Прогулянки та екскурсії', tags: ['aktywnie', 'outdoor'] },
+  { id: 'integracja', label: 'Spotkania i gry (ludzie)', labelUk: 'Зустрічі та настільні ігри', tags: ['uczestnik', 'grupa'] },
 ]
 
 const TRANSPORT_OPTIONS = [
-  { id: 'transport_komunikacja', label: 'Komunikacja miejska' },
-  { id: 'transport_pieszo', label: 'Pieszo' },
-  { id: 'transport_rower', label: 'Rower' },
-  { id: 'transport_auto', label: 'Auto' },
+  { id: 'transport_komunikacja', label: 'Komunikacja miejska', labelUk: 'Громадський транспорт' },
+  { id: 'transport_pieszo', label: 'Pieszo', labelUk: 'Пішки' },
+  { id: 'transport_rower', label: 'Rower', labelUk: 'Велосипед' },
+  { id: 'transport_auto', label: 'Auto', labelUk: 'Авто' },
 ]
 
 const EXTRA_NEEDS = [
-  { id: 'dostepnosc', label: 'Bez barier (winda, mało chodzenia, toaleta)' },
-  { id: 'z_dziecmi', label: 'Idę z dziećmi' },
-  { id: 'wozek', label: 'Miejsce na wózek' },
-  { id: 'jezyk_obcy', label: 'Wydarzenia w języku EN / UA' },
-  { id: 'wiek_60_plus', label: 'Oferta przyjazna seniorom (60+)' },
+  { id: 'dostepnosc', label: 'Bez barier (winda, mało chodzenia, toaleta)', labelUk: 'Без бар’єрів (ліфт, мало ходьби, туалет)' },
+  { id: 'z_dziecmi', label: 'Idę z dziećmi', labelUk: 'Іду з дітьми' },
+  { id: 'wozek', label: 'Miejsce na wózek', labelUk: 'Місце для дитячого візка' },
+  { id: 'jezyk_obcy', label: 'Wydarzenia w języku EN / UA', labelUk: 'Події мовою EN / UA' },
+  { id: 'wiek_60_plus', label: 'Oferta przyjazna seniorom (60+)', labelUk: 'Події для старших людей (60+)' },
 ]
 
 function buildTagsFromForm(params: {
@@ -82,15 +68,16 @@ function buildTagsFromForm(params: {
 
   for (const interestId of params.interests) {
     const found = INTEREST_OPTIONS.find((item) => item.id === interestId)
-    found?.tags.forEach((t) => tags.add(t))
+    found?.tags.forEach((tag) => tags.add(tag))
   }
 
-  params.extras.forEach((t) => tags.add(t))
+  params.extras.forEach((tag) => tags.add(tag))
 
   return Array.from(tags)
 }
 
 export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
+  const { lang, t } = useLanguage()
   const [day, setDay] = useState<'dzis' | 'jutro'>('dzis')
   const [startTime, setStartTime] = useState('14:00')
   const [endTime, setEndTime] = useState('19:00')
@@ -114,12 +101,12 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
     e.preventDefault()
 
     if (!location.address.trim() && location.lat === null) {
-      setLocationError('Podaj punkt startu (wpisz adres z listy, kliknij na mapie lub użyj GPS).')
+      setLocationError(t.locationRequiredForm)
       return
     }
 
     if (startTime >= endTime) {
-      setFormError('Godzina zakończenia musi być późniejsza niż godzina startu.')
+      setFormError(t.timeError)
       return
     }
 
@@ -172,10 +159,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         startTime,
       })
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Nie udało się połączyć z backendem. Sprawdź, czy serwer działa.'
+      const msg = err instanceof Error ? err.message : t.backendErrorFallback
       setFormError(msg)
     } finally {
       setIsSending(false)
@@ -190,35 +174,33 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         className="mb-6 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" />
-        Wróć do wyboru ścieżki
+        {t.backToPath}
       </button>
 
       <div className="mb-8">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent">
           <Compass className="h-3.5 w-3.5" />
-          Konfigurator planu
+          {t.knownBadge}
         </span>
-        <h1 className="mt-2 text-2xl font-bold sm:text-4xl">Ustal parametry swojego wyjścia</h1>
-        <p className="mt-1 text-muted">
-          Podaj ramy czasowe, punkt startu i budżet — dobierzemy konkretne wydarzenie i dojazd.
-        </p>
+        <h1 className="mt-2 text-2xl font-bold sm:text-4xl">{t.knownHeading}</h1>
+        <p className="mt-1 text-muted">{t.knownSubheading}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Calendar className="h-5 w-5 text-accent" />
-            1. Kiedy i w jakich godzinach?
+            {t.secTimeTitle}
           </h2>
 
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <span className="mb-1.5 block text-xs font-semibold text-muted">Dzień</span>
+              <span className="mb-1.5 block text-xs font-semibold text-muted">{t.dayLabel}</span>
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
-                    { id: 'dzis', label: 'Dzisiaj' },
-                    { id: 'jutro', label: 'Jutro' },
+                    { id: 'dzis', label: t.today },
+                    { id: 'jutro', label: t.tomorrow },
                   ] as const
                 ).map((d) => (
                   <button
@@ -239,7 +221,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
 
             <div>
               <label htmlFor="start-time" className="mb-1.5 block text-xs font-semibold text-muted">
-                Start od godziny
+                {t.startFromLabel}
               </label>
               <div className="relative">
                 <Clock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-accent" />
@@ -255,7 +237,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
 
             <div>
               <label htmlFor="end-time" className="mb-1.5 block text-xs font-semibold text-muted">
-                Wolny czas do
+                {t.freeUntilLabel}
               </label>
               <div className="relative">
                 <Clock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-accent" />
@@ -283,17 +265,19 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Coins className="h-5 w-5 text-accent" />
-            3. Budżet i sposób poruszania się
+            {t.secBudgetTitle}
           </h2>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <label htmlFor="budget-range" className="text-xs font-semibold text-muted">
-                  Maksymalny budżet na osobę
+                  {t.maxBudgetLabel}
                 </label>
                 <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-sm font-bold text-accent">
-                  {budgetPln === 0 ? '0 zł (tylko darmowe)' : `do ${budgetPln} zł`}
+                  {budgetPln === 0
+                    ? t.freeOnly
+                    : t.upToPln.replace('{amount}', String(budgetPln))}
                 </span>
               </div>
 
@@ -320,29 +304,29 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
-                    {preset === 0 ? '0 zł' : `${preset} zł`}
+                    {preset} {t.currencyShort}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <span className="mb-2 block text-xs font-semibold text-muted">Środek transportu</span>
+              <span className="mb-2 block text-xs font-semibold text-muted">{t.transportLabel}</span>
               <div className="grid grid-cols-2 gap-2">
-                {TRANSPORT_OPTIONS.map((t) => {
-                  const active = transport === t.id
+                {TRANSPORT_OPTIONS.map((tr) => {
+                  const active = transport === tr.id
                   return (
                     <button
-                      key={t.id}
+                      key={tr.id}
                       type="button"
-                      onClick={() => setTransport(t.id)}
+                      onClick={() => setTransport(tr.id)}
                       className={`cursor-pointer rounded-xl border-2 px-3 py-2.5 text-left text-xs font-bold transition sm:text-sm ${
                         active
                           ? 'border-accent bg-accent-soft/60 text-accent'
                           : 'border-border bg-bg text-ink hover:border-accent'
                       }`}
                     >
-                      {t.label}
+                      {lang === 'uk' ? tr.labelUk : tr.label}
                     </button>
                   )
                 })}
@@ -354,7 +338,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <Sparkles className="h-5 w-5 text-accent" />
-            4. Co Cię interesuje?
+            {t.secInterestsTitle}
           </h2>
 
           <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
@@ -371,7 +355,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                       : 'border-border bg-bg text-ink hover:border-accent'
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>{lang === 'uk' ? item.labelUk : item.label}</span>
                   {selected && <Check className="h-4 w-4 shrink-0" />}
                 </button>
               )
@@ -379,13 +363,13 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
 
           <div className="mt-5">
-            <span className="mb-2 block text-xs font-semibold text-muted">Otoczenie</span>
+            <span className="mb-2 block text-xs font-semibold text-muted">{t.environmentLabel}</span>
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  { id: 'any', label: 'Obojętnie' },
-                  { id: 'indoor', label: 'Pod dachem (w środku)' },
-                  { id: 'outdoor', label: 'Na świeżym powietrzu' },
+                  { id: 'any', label: t.envAny },
+                  { id: 'indoor', label: t.envIndoor },
+                  { id: 'outdoor', label: t.envOutdoor },
                 ] as const
               ).map((env) => (
                 <button
@@ -405,9 +389,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
 
           <div className="mt-5">
-            <span className="mb-2 block text-xs font-semibold text-muted">
-              Dodatkowe potrzeby i dostępność
-            </span>
+            <span className="mb-2 block text-xs font-semibold text-muted">{t.extrasLabel}</span>
             <div className="flex flex-wrap gap-2">
               {EXTRA_NEEDS.map((extra) => {
                 const active = selectedExtras.includes(extra.id)
@@ -422,7 +404,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
-                    {extra.label}
+                    {lang === 'uk' ? extra.labelUk : extra.label}
                   </button>
                 )
               })}
@@ -431,14 +413,14 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
 
           <div className="mt-5">
             <label htmlFor="custom-keyword" className="mb-1.5 block text-xs font-semibold text-muted">
-              Szukasz czegoś konkretnego? (opcjonalnie)
+              {t.keywordLabel}
             </label>
             <input
               id="custom-keyword"
               type="text"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="np. koncert jazzowy, planszówki, teatr, bieganie..."
+              placeholder={t.keywordPlaceholder}
               className="w-full rounded-xl border border-border bg-bg px-4 py-2.5 text-sm outline-none focus:border-accent"
             />
           </div>
@@ -456,7 +438,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent py-4 text-base font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-50 sm:text-lg"
         >
           {isSending && <Loader2 className="h-5 w-5 animate-spin" />}
-          {isSending ? 'Czekam na odpowiedź z backendu...' : 'Pokaż moją propozycję na dziś →'}
+          {isSending ? t.submittingBtn : t.submitBtn}
         </button>
       </form>
     </div>

@@ -66,11 +66,46 @@ const TRANSPORT_TO_ROUTE_MODE: Record<string, string> = {
   transport_auto: 'car',
 }
 
+interface BackendRouteLeg {
+  mode: string
+  from_name: string
+  to_name: string
+  start_time: string
+  end_time: string
+  duration_min: number
+  distance_m?: number | null
+  line?: string | null
+  headsign?: string | null
+  route_color?: string | null
+}
+
+interface BackendRouteOption {
+  duration_min: number
+  distance_km?: number | null
+  start_time?: string | null
+  end_time?: string | null
+  transfers?: number | null
+  walk_min?: number | null
+  legs?: BackendRouteLeg[]
+}
+
+interface BackendRoutesResponse {
+  routes?: BackendRouteOption[]
+  unavailable?: Record<string, string>
+}
+
+// Backend zwraca czasy jako "2026-12-01T17:28:00+01:00" (czas polski) -> bierzemy "17:28"
+function toHourMinute(isoTime: string | null | undefined): string | undefined {
+  if (!isoTime || isoTime.length < 16) return undefined
+  return isoTime.slice(11, 16)
+}
+
 export async function fetchRouteForEvent(
   from: UserLocation,
   toCoords: [number, number] | null,
   transportTag: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  arriveAt?: string | null
 ): Promise<RouteInfo> {
   if (from.lat === null || from.lng === null || !toCoords) {
     return { status: 'no_coords' }
@@ -84,6 +119,11 @@ export async function fetchRouteForEvent(
     to_lon: String(toCoords[1]),
     modes: mode,
   })
+  // Godzina wydarzenia znana -> szukamy połączenia, które dowiezie przed czasem
+  if (arriveAt) {
+    params.set('time', arriveAt)
+    params.set('arrive_by', 'true')
+  }
 
   try {
     const response = await fetch(`${API_URL}/api/routes?${params.toString()}`, {
@@ -93,38 +133,44 @@ export async function fetchRouteForEvent(
     })
 
     if (!response.ok) {
-      return { status: 'unavailable' }
+      return { status: 'unavailable', reason: `błąd serwera (HTTP ${response.status})` }
     }
 
-    const data = (await response.json()) as {
-      routes?: Array<{ duration_min?: number; duration_s?: number; distance_m?: number; distance_km?: number }>
+    const data = (await response.json()) as BackendRoutesResponse
+    const route = data.routes?.[0]
+
+    if (!route) {
+      return {
+        status: 'unavailable',
+        reason: data.unavailable?.[mode] || 'brak trasy dla wybranego środka transportu',
+      }
     }
-    const first = data.routes?.[0]
 
-    if (!first) {
-      return { status: 'ready', summary: 'Trasa wyliczona przez backend' }
-    }
-
-    const durationMin =
-      typeof first.duration_min === 'number'
-        ? Math.round(first.duration_min)
-        : typeof first.duration_s === 'number'
-          ? Math.round(first.duration_s / 60)
-          : undefined
-
-    const distanceKm =
-      typeof first.distance_km === 'number'
-        ? Number(first.distance_km.toFixed(1))
-        : typeof first.distance_m === 'number'
-          ? Number((first.distance_m / 1000).toFixed(1))
-          : undefined
+    const legs = (route.legs || []).map((leg) => ({
+      mode: leg.mode,
+      fromName: leg.from_name,
+      toName: leg.to_name,
+      startTime: toHourMinute(leg.start_time) || '',
+      endTime: toHourMinute(leg.end_time) || '',
+      durationMin: leg.duration_min,
+      distanceM: leg.distance_m ?? null,
+      line: leg.line ?? null,
+      headsign: leg.headsign ?? null,
+      routeColor: leg.route_color ?? null,
+    }))
 
     return {
       status: 'ready',
-      durationMin,
-      distanceKm,
+      durationMin: Math.round(route.duration_min),
+      distanceKm:
+        typeof route.distance_km === 'number' ? Number(route.distance_km.toFixed(1)) : undefined,
+      departureTime: toHourMinute(route.start_time),
+      arrivalTime: toHourMinute(route.end_time),
+      transfers: route.transfers ?? undefined,
+      walkMin: route.walk_min ?? undefined,
+      legs,
     }
   } catch {
-    return { status: 'unavailable' }
+    return { status: 'unavailable', reason: 'brak połączenia z backendem' }
   }
 }

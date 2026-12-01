@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ArrowLeft, Loader2 } from 'lucide-react'
-import { postJsonToBackend } from '../utils/apiClient.ts'
 import {
   QUIZ_QUESTIONS,
   type ChoiceKey,
@@ -8,6 +7,9 @@ import {
   type QuizQuestion,
 } from '../data/quizQuestions'
 import { AddressPicker, type UserLocation } from './AddressPicker'
+import { postJsonToBackend } from '../utils/apiClient'
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export type { UserLocation }
 
@@ -15,15 +17,6 @@ interface AnswerRecord {
   choice: ChoiceKey
   tag: string | null
 }
-
-export interface QuizPayload {
-  mode: 'quiz'
-  location: UserLocation
-  tags: string[]
-  answers: Record<number, AnswerRecord>
-}
-
-import type { BackendEventItem, PlanSessionData } from '../types/plan'
 
 interface DiscoveryQuizProps {
   onBackToStart: () => void
@@ -49,6 +42,7 @@ function pruneAnswers(raw: Record<number, AnswerRecord>): Record<number, AnswerR
 }
 
 export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps) {
+  const { lang, t } = useLanguage()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<number, AnswerRecord>>({})
   const [location, setLocation] = useState<UserLocation>({ address: '', lat: null, lng: null })
@@ -62,7 +56,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
 
   const handleSelectOption = async (option: QuizOption) => {
     if (currentQuestion.requiresLocation && !location.address.trim() && location.lat === null) {
-      setLocationError('Podaj najpierw skąd ruszasz (wybierz adres z listy, kliknij na mapie lub użyj GPS).')
+      setLocationError(t.locationRequiredQuiz)
       return
     }
     setLocationError(null)
@@ -84,7 +78,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
 
     const tags = nextVisible
       .map((q) => updatedAnswers[q.id]?.tag)
-      .filter((t): t is string => Boolean(t))
+      .filter((tag): tag is string => Boolean(tag))
 
     const payload = {
       mode: 'quiz',
@@ -108,7 +102,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       )
       console.log('Odebrano odpowiedź z backendu:', responseData)
       const transportTag =
-        tags.find((t) => t.startsWith('transport_')) || 'transport_komunikacja'
+        tags.find((tag) => tag.startsWith('transport_')) || 'transport_komunikacja'
 
       onComplete({
         events: responseData,
@@ -117,10 +111,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         startTime: '12:00',
       })
     } catch (err) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : 'Nie udało się połączyć z backendem. Sprawdź, czy serwer działa.'
+      const msg = err instanceof Error ? err.message : t.backendErrorFallback
       setApiError(msg)
     } finally {
       setIsSending(false)
@@ -138,6 +129,8 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   }
 
   const selectedChoice = answers[currentQuestion.id]?.choice
+  const questionCategory = lang === 'uk' ? currentQuestion.categoryUk : currentQuestion.category
+  const questionTitle = lang === 'uk' ? currentQuestion.questionUk : currentQuestion.question
 
   return (
     <div className="flex min-h-screen w-full flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
@@ -149,12 +142,12 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
           className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink disabled:opacity-50"
         >
           <ArrowLeft className="h-4 w-4" />
-          {step === 0 ? 'Wróć do wyboru' : 'Poprzednie pytanie'}
+          {step === 0 ? t.backToChoice : t.prevQuestion}
         </button>
 
         <div className="flex items-center gap-3">
           <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent">
-            {currentQuestion.category}
+            {questionCategory}
           </span>
           <span className="text-sm font-semibold text-muted">
             {step + 1} / {totalSteps}
@@ -169,7 +162,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         />
       </div>
 
-      <h2 className="mb-6 text-2xl font-bold sm:text-4xl">{currentQuestion.question}</h2>
+      <h2 className="mb-6 text-2xl font-bold sm:text-4xl">{questionTitle}</h2>
 
       {currentQuestion.requiresLocation && (
         <AddressPicker
@@ -185,7 +178,8 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       <div className="quiz-row" data-cols={currentQuestion.options.length}>
         {currentQuestion.options.map((option) => {
           const isSelected = selectedChoice === option.choice
-          const isLongLabel = option.label.length > 24
+          const label = lang === 'uk' ? option.labelUk : option.label
+          const isLongLabel = label.length > 24
 
           return (
             <button
@@ -205,7 +199,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
                   isLongLabel ? 'quiz-tile-label--long' : 'quiz-tile-label'
                 }`}
               >
-                {option.label}
+                {label}
               </span>
             </button>
           )
@@ -215,7 +209,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       {isSending && (
         <div className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-accent">
           <Loader2 className="h-5 w-5 animate-spin" />
-          Wysyłam odpowiedzi i czekam na plan z backendu...
+          {t.sendingQuiz}
         </div>
       )}
 

@@ -17,20 +17,53 @@ import {
 } from 'lucide-react'
 import { fetchRouteForEvent } from '../utils/apiClient'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
+import { useLanguage } from '../i18n/LanguageContext'
 
 interface DayRoadmapProps {
   session: PlanSessionData
   onReset: () => void
 }
 
-const TRANSPORT_LABELS: Record<string, string> = {
-  transport_pieszo: 'Pieszo',
-  transport_rower: 'Rower',
-  transport_komunikacja: 'Komunikacja miejska',
-  transport_auto: 'Auto',
+const TAG_LABELS_UK: Record<string, string> = {
+  wiek_ponizej_60: 'до 60 років',
+  wiek_40_plus: '40+',
+  wiek_60_plus: '60+',
+  kobieta: 'для жінок',
+  mezczyzna: 'для чоловіків',
+  czas_krotki: 'до 4 год',
+  czas_dlugi: 'понад 4 год',
+  rano: 'ранок',
+  popoludnie: 'день',
+  wieczor: 'вечір',
+  dzis: 'сьогодні',
+  jutro: 'завтра',
+  outdoor: 'на вулиці',
+  indoor: 'у приміщенні',
+  blisko: 'поруч',
+  cale_miasto: 'усе місто',
+  dostepnosc: 'без бар’єрів',
+  pelna_mobilnosc: 'повна мобільність',
+  spokojnie: 'спокійно',
+  aktywnie: 'активно',
+  widz: 'глядач',
+  uczestnik: 'учасник',
+  darmowe: 'безкоштовно',
+  platne: 'платно',
+  tanie: 'до 30 зл',
+  drogie: 'від 50 зл',
+  solo: 'соло',
+  grupa: 'компанією',
+  z_dziecmi: 'з дітьми',
+  bez_dzieci: 'без дітей',
+  dzieci_male: 'діти до 6 років',
+  dzieci_starsze: 'діти 6+',
+  wozek: 'доступно з візком',
+  jezyk_pl: 'польською',
+  jezyk_obcy: 'EN / UA',
 }
 
 export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
+  const { lang, t } = useLanguage()
   const { events, startLocation, transportTag } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
 
@@ -43,7 +76,6 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
 
   const currentEvent = events[currentIndex]
 
-  // Automatyczne zapytanie o trasę przy pierwszym wydarzeniu oraz po każdej podmianie kafelka
   useEffect(() => {
     if (!currentEvent) return
 
@@ -116,27 +148,30 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   if (!currentEvent) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 text-center">
-        <p className="text-lg font-semibold">Brak wydarzeń spełniających wybrane kryteria.</p>
+        <p className="text-lg font-semibold">{t.noEventsFound}</p>
         <button
           type="button"
           onClick={onReset}
           className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
-          Wróć i zmień odpowiedzi
+          {t.backAndChange}
         </button>
       </div>
     )
   }
 
-  const transportLabel = TRANSPORT_LABELS[transportTag] || 'Dojazd'
+  const transportLabel =
+    t[transportTag as keyof typeof t] || t.transport_komunikacja
   const isIndoor = currentEvent.Tags?.includes('indoor')
   const isOutdoor = currentEvent.Tags?.includes('outdoor')
   const hasLongDescription = (currentEvent.Description || '').length > 280
 
+  const formatTag = (tag: string) =>
+    lang === 'uk' ? TAG_LABELS_UK[tag] || tag : tag
+
   return (
     <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-8">
-      {/* Górny pasek akcji */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
@@ -144,7 +179,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
           className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" />
-          Nowe wyszukiwanie
+          {t.newSearch}
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -155,7 +190,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold hover:border-accent"
           >
             <Download className="h-4 w-4 text-accent" />
-            Zapisz JPG
+            {t.saveJpg}
           </button>
           <button
             type="button"
@@ -164,19 +199,20 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
             className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             <FileText className="h-4 w-4" />
-            Pobierz PDF
+            {t.downloadPdf}
           </button>
         </div>
       </div>
 
-      {/* Obszar eksportowany do JPG / PDF */}
       <div ref={roadmapRef} className="rounded-3xl bg-bg p-2 sm:p-4">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
-              Najlepsze dopasowanie • Propozycja {currentIndex + 1} z {events.length}
+              {t.bestMatchBadge
+                .replace('{current}', String(currentIndex + 1))
+                .replace('{total}', String(events.length))}
             </span>
-            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Twoja propozycja w Gdańsku</h1>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{t.roadmapHeading}</h1>
           </div>
 
           {!editingTime ? (
@@ -186,7 +222,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-sm font-medium hover:border-accent"
             >
               <Clock className="h-4 w-4 text-accent" />
-              Wyjście: <strong>{startTimeInput}</strong> (zmień)
+              {t.departureLabel}: <strong>{startTimeInput}</strong> ({t.changeBtn})
             </button>
           ) : (
             <form
@@ -206,22 +242,19 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 type="submit"
                 className="cursor-pointer rounded-xl bg-accent px-3 py-1.5 text-sm font-semibold text-white"
               >
-                Zapisz
+                {t.saveBtn}
               </button>
             </form>
           )}
         </div>
 
-        {/* PIONOWA OŚ CZASU */}
         <div className="relative mx-auto flex max-w-3xl flex-col items-center">
-          {/* Pionowa linia przez środek */}
           <div
             aria-hidden="true"
             className="absolute top-4 bottom-4 left-1/2 w-1 -translate-x-1/2 rounded-full bg-accent/30"
           />
 
           <div className="relative z-10 flex w-full flex-col items-center">
-            {/* PUNKT STARTOWY + GODZINA WYJŚCIA */}
             <div className="my-3 flex flex-col items-center">
               <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-accent bg-surface px-4 py-1.5 text-xs font-bold shadow-sm sm:text-sm">
                 <span className="rounded-md bg-accent px-2 py-0.5 text-white">
@@ -229,16 +262,17 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 </span>
                 <MapPin className="h-4 w-4 shrink-0 text-accent" />
                 <span>
-                  Start z: <strong>{startLocation.address || 'Gdańsk'}</strong>
+                  {t.startFromPrefix} <strong>{startLocation.address || 'Gdańsk'}</strong>
                 </span>
               </div>
 
-              {/* ODCINEK TRASY DO WYDARZENIA */}
               <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent">
                 {routeInfo.status === 'loading' ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>{transportLabel}: przeliczam trasę na backendzie...</span>
+                    <span>
+                      {transportLabel}: {t.routeCalculating}
+                    </span>
                   </>
                 ) : routeInfo.status === 'ready' ? (
                   <>
@@ -246,49 +280,51 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                     <span>
                       {transportLabel}
                       {typeof routeInfo.durationMin === 'number'
-                        ? ` • ok. ${routeInfo.durationMin} min`
+                        ? ` • ${t.routeApproxMin.replace('{min}', String(routeInfo.durationMin))}`
                         : ''}
                       {typeof routeInfo.distanceKm === 'number'
-                        ? ` (${routeInfo.distanceKm.toLocaleString('pl-PL')} km)`
+                        ? ` (${routeInfo.distanceKm.toLocaleString(lang === 'uk' ? 'uk-UA' : 'pl-PL')} km)`
                         : ''}
-                      {routeInfo.summary ? ` • ${routeInfo.summary}` : ''}
+                      {routeInfo.summary ? ` • ${t.routeReady}` : ''}
                     </span>
                   </>
                 ) : routeInfo.status === 'no_coords' ? (
                   <>
                     <Navigation className="h-3.5 w-3.5" />
-                    <span>{transportLabel} • brak dokładnych współrzędnych miejsca</span>
+                    <span>
+                      {transportLabel} • {t.routeNoCoords}
+                    </span>
                   </>
                 ) : (
                   <>
                     <Navigation className="h-3.5 w-3.5" />
-                    <span>{transportLabel} • trasa zostanie wyliczona przez moduł routingu</span>
+                    <span>
+                      {transportLabel} • {t.routePending}
+                    </span>
                   </>
                 )}
               </div>
             </div>
 
-            {/* PROSTOKĄT WYDARZENIA */}
             <article className="my-2 w-full rounded-2xl border-2 border-border bg-surface p-5 shadow-md transition hover:border-accent sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-accent px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-white">
-                    {currentEvent.Category || 'Wydarzenie'}
+                    {currentEvent.Category || t.defaultEventCategory}
                   </span>
                   <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
-                    {currentEvent.Hour || 'brak danych'}
+                    {currentEvent.Hour || t.noData}
                   </span>
                   {(isIndoor || isOutdoor) && (
                     <span className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-muted">
-                      {isIndoor ? 'Pod dachem' : 'Na zewnątrz'}
+                      {isIndoor ? t.indoors : t.outdoors}
                     </span>
                   )}
                   <span className="rounded-lg border border-border px-2.5 py-1 text-xs font-medium text-muted">
-                    Dopasowanie: <strong>{currentEvent.score}</strong>
+                    {t.matchScore} <strong>{currentEvent.score}</strong>
                   </span>
                 </div>
 
-                {/* PRZYCISK PODMIANY KAFELKA */}
                 <button
                   type="button"
                   disabled={events.length <= 1}
@@ -296,40 +332,38 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-accent bg-accent-soft/50 px-3.5 py-2 text-xs font-bold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Zamień wydarzenie
+                  {t.swapEvent}
                 </button>
               </div>
 
               <h2 className="mt-4 text-xl font-bold sm:text-2xl">{currentEvent.Title}</h2>
 
-              {/* KLUCZOWE INFORMACJE: GDZIE, KIEDY, CENA */}
               <div className="mt-4 grid gap-3 rounded-xl border border-border bg-bg p-4 text-sm sm:grid-cols-3">
                 <div className="flex items-start gap-2">
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div>
-                    <span className="block text-xs text-muted">Godzina</span>
-                    <strong>{currentEvent.Hour || 'brak danych'}</strong>
+                    <span className="block text-xs text-muted">{t.hourLabel}</span>
+                    <strong>{currentEvent.Hour || t.noData}</strong>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div>
-                    <span className="block text-xs text-muted">Adres</span>
-                    <strong>{currentEvent.Address || 'brak danych'}</strong>
+                    <span className="block text-xs text-muted">{t.addressFieldLabel}</span>
+                    <strong>{currentEvent.Address || t.noData}</strong>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-2">
                   <Ticket className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                   <div>
-                    <span className="block text-xs text-muted">Wstęp / Bilety</span>
-                    <strong>{currentEvent.Offers || 'brak danych'}</strong>
+                    <span className="block text-xs text-muted">{t.ticketsLabel}</span>
+                    <strong>{currentEvent.Offers || t.noData}</strong>
                   </div>
                 </div>
               </div>
 
-              {/* OPIS WYDARZENIA */}
               {currentEvent.Description && (
                 <div className="mt-4">
                   <p
@@ -347,11 +381,11 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                     >
                       {showFullDesc ? (
                         <>
-                          Zwiń opis <ChevronUp className="h-3.5 w-3.5" />
+                          {t.collapseDesc} <ChevronUp className="h-3.5 w-3.5" />
                         </>
                       ) : (
                         <>
-                          Pokaż pełny opis <ChevronDown className="h-3.5 w-3.5" />
+                          {t.expandDesc} <ChevronDown className="h-3.5 w-3.5" />
                         </>
                       )}
                     </button>
@@ -359,7 +393,6 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 </div>
               )}
 
-              {/* TAGI WYDARZENIA */}
               {currentEvent.Tags?.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-4">
                   <Tag className="mr-1 h-3.5 w-3.5 text-muted" />
@@ -368,16 +401,15 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                       key={tag}
                       className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-xs font-medium text-muted"
                     >
-                      {tag}
+                      {formatTag(tag)}
                     </span>
                   ))}
                 </div>
               )}
             </article>
 
-            {/* PUNKT KOŃCOWY OSI */}
             <div className="mt-3 rounded-full border-2 border-border bg-surface px-4 py-1.5 text-xs font-semibold text-muted">
-              Cel: {currentEvent.Address || currentEvent.Title}
+              {t.destinationPrefix} {currentEvent.Address || currentEvent.Title}
             </div>
           </div>
         </div>

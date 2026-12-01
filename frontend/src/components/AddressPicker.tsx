@@ -3,6 +3,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { Crosshair, Loader2, MapPin, Search } from 'lucide-react'
 import { GDANSK_DISTRICTS } from '../data/quizQuestions'
+import { useLanguage } from '../i18n/LanguageContext'
 
 export interface UserLocation {
   address: string
@@ -20,7 +21,7 @@ interface AddressSuggestion {
 
 interface PhotonFeature {
   geometry: {
-    coordinates: [number, number] // [lng, lat]
+    coordinates: [number, number]
   }
   properties: {
     osm_id?: number
@@ -55,7 +56,7 @@ function formatPhotonLabel(props: PhotonFeature['properties']): { label: string;
   if (props.name && streetPart && props.name !== props.street) {
     label = `${props.name} (${streetPart})`
   } else {
-    label = streetPart || props.name || 'Wybrany punkt'
+    label = streetPart || props.name || 'Gdańsk'
   }
 
   const area = props.district || props.locality
@@ -66,6 +67,7 @@ function formatPhotonLabel(props: PhotonFeature['properties']): { label: string;
 }
 
 export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
+  const { lang, t } = useLanguage()
   const [query, setQuery] = useState(value.address)
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [isSearching, setIsSearching] = useState(false)
@@ -78,12 +80,10 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
   const markerRef = useRef<L.Marker | null>(null)
   const skipNextFetchRef = useRef(false)
 
-  // Synchronizacja pola tekstowego, gdy adres zmieni się z zewnątrz
   useEffect(() => {
     setQuery(value.address)
   }, [value.address])
 
-  // Zamykanie listy podpowiedzi po kliknięciu poza komponent
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
@@ -94,7 +94,6 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Autouzupełnianie z Photon API (OpenStreetMap) z zawężeniem do okolic Gdańska
   useEffect(() => {
     if (skipNextFetchRef.current) {
       skipNextFetchRef.current = false
@@ -149,7 +148,6 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
     }
   }, [query])
 
-  // Inicjalizacja interaktywnej mapy Leaflet
   useEffect(() => {
     if (!mapContainerRef.current || mapInstanceRef.current) return
 
@@ -170,7 +168,6 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
       markerRef.current = L.marker([value.lat, value.lng], { icon: PIN_ICON }).addTo(map)
     }
 
-    // Kliknięcie na mapie ustawia pinezkę i pobiera nazwę adresu
     map.on('click', async (e: L.LeafletMouseEvent) => {
       const lat = Number(e.latlng.lat.toFixed(5))
       const lng = Number(e.latlng.lng.toFixed(5))
@@ -181,7 +178,7 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
         markerRef.current = L.marker([lat, lng], { icon: PIN_ICON }).addTo(map)
       }
 
-      setGeoStatus('Sprawdzam adres klikniętego punktu...')
+      setGeoStatus(t.mapChecking)
       setIsDropdownOpen(false)
 
       try {
@@ -190,14 +187,14 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
         const first = data.features?.[0]
         const resolvedAddress = first
           ? formatPhotonLabel(first.properties).label
-          : `Punkt na mapie (${lat}, ${lng})`
+          : `${t.mapSelected} (${lat}, ${lng})`
 
         skipNextFetchRef.current = true
         setQuery(resolvedAddress)
         onChange({ address: resolvedAddress, lat, lng })
-        setGeoStatus(`Wybrano punkt na mapie (${lat}, ${lng})`)
+        setGeoStatus(`${t.mapSelected} (${lat}, ${lng})`)
       } catch {
-        const fallback = `Punkt na mapie (${lat}, ${lng})`
+        const fallback = `${t.mapSelected} (${lat}, ${lng})`
         skipNextFetchRef.current = true
         setQuery(fallback)
         onChange({ address: fallback, lat, lng })
@@ -215,7 +212,6 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Aktualizacja pinezki i widoku mapy po wyborze z listy, dzielnicy lub GPS
   useEffect(() => {
     const map = mapInstanceRef.current
     if (!map || value.lat === null || value.lng === null) return
@@ -235,17 +231,17 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
     setQuery(fullAddress)
     setSuggestions([])
     setIsDropdownOpen(false)
-    setGeoStatus(`Współrzędne: ${item.lat}, ${item.lng}`)
+    setGeoStatus(`${t.coordsLabel}: ${item.lat}, ${item.lng}`)
     onChange({ address: fullAddress, lat: item.lat, lng: item.lng })
   }
 
   const handleGetGps = () => {
     if (!navigator.geolocation) {
-      setGeoStatus('Przeglądarka nie obsługuje GPS — wpisz adres lub kliknij na mapie.')
+      setGeoStatus(t.gpsUnsupported)
       return
     }
 
-    setGeoStatus('Pobieram lokalizację GPS...')
+    setGeoStatus(t.gpsFetching)
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -258,14 +254,14 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
           const first = data.features?.[0]
           const resolved = first
             ? formatPhotonLabel(first.properties).label
-            : `Moja lokalizacja (${lat}, ${lng})`
+            : `${t.myLocation} (${lat}, ${lng})`
 
           skipNextFetchRef.current = true
           setQuery(resolved)
           onChange({ address: resolved, lat, lng })
           setGeoStatus(`GPS: ${lat}, ${lng}`)
         } catch {
-          const fallback = `Moja lokalizacja (${lat}, ${lng})`
+          const fallback = `${t.myLocation} (${lat}, ${lng})`
           skipNextFetchRef.current = true
           setQuery(fallback)
           onChange({ address: fallback, lat, lng })
@@ -273,7 +269,7 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
         }
       },
       () => {
-        setGeoStatus('Brak dostępu do GPS — wpisz adres lub kliknij punkt na mapie.')
+        setGeoStatus(t.gpsDenied)
       },
       { enableHighAccuracy: false, timeout: 8000 }
     )
@@ -283,10 +279,9 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
     <div ref={wrapperRef} className="mb-6 w-full rounded-2xl border-2 border-border bg-surface p-5">
       <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
         <MapPin className="h-4 w-4 text-accent" />
-        Skąd ruszasz? (wpisz adres/przystanek, kliknij na mapie lub użyj GPS)
+        {t.addressLabel}
       </label>
 
-      {/* Pole wyszukiwania + lista podpowiedzi + przycisk GPS */}
       <div className="relative flex flex-col gap-3 sm:flex-row">
         <div className="relative w-full">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -301,14 +296,13 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
               setQuery(nextText)
               onChange({ address: nextText, lat: null, lng: null })
             }}
-            placeholder="np. Pilotów 11, Wrzeszcz PKP, Długi Targ..."
+            placeholder={t.addressPlaceholder}
             className="w-full rounded-xl border border-border bg-bg py-3 pr-10 pl-10 text-base outline-none focus:border-accent"
           />
           {isSearching && (
             <Loader2 className="absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 animate-spin text-accent" />
           )}
 
-          {/* Rozwijana lista dopasowanych adresów */}
           {isDropdownOpen && suggestions.length > 0 && (
             <ul className="absolute right-0 left-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border-2 border-accent bg-surface py-1.5 shadow-xl">
               {suggestions.map((item) => (
@@ -333,24 +327,24 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
           className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
         >
           <Crosshair className="h-4 w-4" />
-          Użyj GPS
+          {t.useGps}
         </button>
       </div>
 
-      {/* Szybki wybór dzielnicy */}
       <div className="mt-3 flex flex-wrap gap-2">
         {GDANSK_DISTRICTS.map((d) => {
-          const active = value.address === d.name
+          const districtLabel = lang === 'uk' ? d.nameUk : d.name
+          const active = value.address === districtLabel || value.address === d.name
           return (
             <button
               key={d.name}
               type="button"
               onClick={() => {
                 skipNextFetchRef.current = true
-                setQuery(d.name)
+                setQuery(districtLabel)
                 setIsDropdownOpen(false)
-                setGeoStatus(`Wybrano dzielnicę: ${d.name}`)
-                onChange({ address: d.name, lat: d.lat, lng: d.lng })
+                setGeoStatus(`${t.districtSelected}: ${districtLabel}`)
+                onChange({ address: districtLabel, lat: d.lat, lng: d.lng })
               }}
               className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition ${
                 active
@@ -358,13 +352,12 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
                   : 'border-border bg-bg text-ink hover:border-accent'
               }`}
             >
-              {d.name}
+              {districtLabel}
             </button>
           )
         })}
       </div>
 
-      {/* Interaktywna mapa Gdańska – kliknięcie stawia pinezkę */}
       <div className="relative isolate z-0 mt-4 overflow-hidden rounded-2xl border border-border">
         <div ref={mapContainerRef} className="h-48 w-full sm:h-56" />
       </div>
