@@ -1,111 +1,88 @@
+@import "tailwindcss";
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --theme-bg: #f6f7fb;
+  --theme-surface: #ffffff;
+  --theme-ink: #111827;
+  --theme-muted: #4b5563;
+  --theme-accent: #0f766e;       /* np. gdański morski – zmień na dowolny */
+  --theme-accent-soft: #ccfbf1;
+  --theme-border: #e5e7eb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* Gotowe pod przyszły motyw ciemny i wysoki kontrast (wystarczy dodać klasę na <html>) */
+.dark {
+  --theme-bg: #0b1120;
+  --theme-surface: #1e293b;
+  --theme-ink: #f8fafc;
+  --theme-muted: #94a3b8;
+  --theme-accent: #2dd4bf;
+  --theme-accent-soft: #134e4a;
+  --theme-border: #334155;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+.high-contrast {
+  --theme-bg: #000000;
+  --theme-surface: #111111;
+  --theme-ink: #ffffff;
+  --theme-muted: #fde047;
+  --theme-accent: #facc15;
+  --theme-accent-soft: #27272a;
+  --theme-border: #ffffff;
+}
+
+@theme inline {
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-ink: var(--theme-ink);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --color-accent-soft: var(--theme-accent-soft);
+  --color-border: var(--theme-border);
 }
 
 body {
+  background-color: var(--theme-bg);
+  color: var(--theme-ink);
   margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+
+.quiz-row {
+  --tile-gap: clamp(0.75rem, 2vw, 1.75rem);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: var(--tile-gap);
+  width: 100%;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+.quiz-tile {
+  /* Zawsze 1/3 szerokości rzędu (z zapasem na 2 odstępy) -> identyczny rozmiar dla 2 i 3 opcji.
+     Limit 46vh pilnuje, by na bardzo szerokim monitorze kwadrat nie wyszedł poza dół ekranu. */
+  flex: 0 0 auto;
+  width: min(calc((100% - 2 * var(--tile-gap)) / 3), 46vh);
+  aspect-ratio: 1 / 1;
+  padding: clamp(0.75rem, 7cqi, 2rem);
+  container-type: inline-size;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.quiz-tile-badge {
+  width: clamp(1.75rem, 15cqi, 3rem);
+  height: clamp(1.75rem, 15cqi, 3rem);
+  font-size: clamp(0.75rem, 6cqi, 1.15rem);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.quiz-tile-label {
+  font-size: clamp(0.9rem, 11cqi, 2.5rem);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+/* Trochę mniejsza skala dla długich opisów (np. pytanie 9 o wygodę/windę), żeby tekst nie uciekł z kwadratu */
+.quiz-tile-label--long {
+  font-size: clamp(0.8rem, 7.2cqi, 1.65rem);
+  line-height: 1.25;
+  text-wrap: balance;
 }
