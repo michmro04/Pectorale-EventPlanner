@@ -3,7 +3,7 @@ export type ChoiceKey = 'A' | 'B' | 'C' | 'D'
 export interface QuizOption {
   choice: ChoiceKey
   label: string
-  labelEn: string
+  labelUk: string
   tag: string | null
 }
 
@@ -15,9 +15,9 @@ export interface QuizCondition {
 export interface QuizQuestion {
   id: number
   category: string
-  categoryEn: string
+  categoryUk: string
   question: string
-  questionEn: string
+  questionUk: string
   options: QuizOption[]
   condition?: QuizCondition
   requiresLocation?: boolean
@@ -25,243 +25,244 @@ export interface QuizQuestion {
 
 export interface DistrictPreset {
   name: string
+  nameUk: string
   lat: number
   lng: number
 }
 
 export const GDANSK_DISTRICTS: DistrictPreset[] = [
-  { name: 'Śródmieście', lat: 54.352, lng: 18.6466 },
-  { name: 'Wrzeszcz', lat: 54.3801, lng: 18.6064 },
-  { name: 'Zaspa', lat: 54.3944, lng: 18.5983 },
-  { name: 'Przymorze', lat: 54.4076, lng: 18.5973 },
-  { name: 'Oliwa', lat: 54.409, lng: 18.5675 },
-  { name: 'Morena', lat: 54.3586, lng: 18.5877 },
-  { name: 'Orunia', lat: 54.3245, lng: 18.6365 },
-  { name: 'Chełm', lat: 54.3396, lng: 18.6223 },
+  { name: 'Śródmieście', nameUk: 'Середмістя', lat: 54.352, lng: 18.6466 },
+  { name: 'Wrzeszcz', nameUk: 'Вжещ', lat: 54.3801, lng: 18.6064 },
+  { name: 'Zaspa', nameUk: 'Заспа', lat: 54.3944, lng: 18.5983 },
+  { name: 'Przymorze', nameUk: 'Пшиможе', lat: 54.4076, lng: 18.5973 },
+  { name: 'Oliwa', nameUk: 'Олива', lat: 54.409, lng: 18.5675 },
+  { name: 'Morena', nameUk: 'Морена', lat: 54.3586, lng: 18.5877 },
+  { name: 'Orunia', nameUk: 'Оруня', lat: 54.3245, lng: 18.6365 },
+  { name: 'Chełm', nameUk: 'Хелм', lat: 54.3396, lng: 18.6223 },
 ]
 
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 1,
     category: 'Wiek',
-    categoryEn: 'Age',
+    categoryUk: 'Вік',
     question: 'Ile masz lat?',
-    questionEn: 'How old are you?',
+    questionUk: 'Скільки тобі років?',
     options: [
-      { choice: 'A', label: 'Poniżej 40', labelEn: 'Under 40', tag: 'wiek_ponizej_60' },
-      { choice: 'B', label: '40–59', labelEn: '40–59', tag: 'wiek_40_plus' },
-      { choice: 'C', label: '60 i więcej', labelEn: '60 and over', tag: 'wiek_60_plus' },
+      { choice: 'A', label: 'Poniżej 40', labelUk: 'До 40', tag: 'wiek_ponizej_60' },
+      { choice: 'B', label: '40–59', labelUk: '40–59', tag: 'wiek_40_plus' },
+      { choice: 'C', label: '60 i więcej', labelUk: '60 і більше', tag: 'wiek_60_plus' },
     ],
   },
   {
     id: 2,
     category: 'Płeć',
-    categoryEn: 'Gender',
+    categoryUk: 'Стать',
     question: 'Jaka płeć?',
-    questionEn: 'What is your gender?',
+    questionUk: 'Яка стать?',
     options: [
-      { choice: 'A', label: 'Kobieta', labelEn: 'Female', tag: 'kobieta' },
-      { choice: 'B', label: 'Mężczyzna', labelEn: 'Male', tag: 'mezczyzna' },
-      { choice: 'C', label: 'Inna / wolę nie podawać', labelEn: 'Other / prefer not to say', tag: null },
+      { choice: 'A', label: 'Kobieta', labelUk: 'Жінка', tag: 'kobieta' },
+      { choice: 'B', label: 'Mężczyzna', labelUk: 'Чоловік', tag: 'mezczyzna' },
+      { choice: 'C', label: 'Inna / wolę nie podawać', labelUk: 'Інша / не хочу вказувати', tag: null },
     ],
   },
   {
     id: 3,
     category: 'Czas',
-    categoryEn: 'Time',
+    categoryUk: 'Час',
     question: 'Ile masz czasu?',
-    questionEn: 'How much time do you have?',
+    questionUk: 'Скільки маєш часу?',
     options: [
-      { choice: 'A', label: 'Mniej niż 4 h', labelEn: 'Less than 4 hrs', tag: 'czas_krotki' },
-      { choice: 'B', label: 'Więcej niż 4 h', labelEn: 'More than 4 hrs', tag: 'czas_dlugi' },
+      { choice: 'A', label: 'Mniej niż 4 h', labelUk: 'Менше 4 год', tag: 'czas_krotki' },
+      { choice: 'B', label: 'Więcej niż 4 h', labelUk: 'Більше 4 год', tag: 'czas_dlugi' },
     ],
   },
   {
     id: 4,
     category: 'Czas',
-    categoryEn: 'Time',
+    categoryUk: 'Час',
     question: 'Kiedy wolisz wychodzić?',
-    questionEn: 'When do you prefer going out?',
+    questionUk: 'Коли більше любиш виходити?',
     options: [
-      { choice: 'A', label: 'Przed południem', labelEn: 'In the morning', tag: 'rano' },
-      { choice: 'B', label: 'Po południu / wieczorem', labelEn: 'Afternoon / evening', tag: null },
+      { choice: 'A', label: 'Przed południem', labelUk: 'До обіду', tag: 'rano' },
+      { choice: 'B', label: 'Po południu / wieczorem', labelUk: 'Після обіду / ввечері', tag: null },
     ],
   },
   {
     id: 5,
     category: 'Czas',
-    categoryEn: 'Time',
+    categoryUk: 'Час',
     question: 'Popołudnie czy wieczór?',
-    questionEn: 'Afternoon or evening?',
+    questionUk: 'Після обіду чи ввечері?',
     condition: { questionId: 4, choice: 'B' },
     options: [
-      { choice: 'A', label: '13:00–17:00', labelEn: '1:00 PM – 5:00 PM', tag: 'popoludnie' },
-      { choice: 'B', label: '17:00–21:00', labelEn: '5:00 PM – 9:00 PM', tag: 'wieczor' },
+      { choice: 'A', label: '13:00–17:00', labelUk: '13:00–17:00', tag: 'popoludnie' },
+      { choice: 'B', label: '17:00–21:00', labelUk: '17:00–21:00', tag: 'wieczor' },
     ],
   },
   {
     id: 6,
     category: 'Czas',
-    categoryEn: 'Time',
+    categoryUk: 'Час',
     question: 'Dzisiaj czy jutro?',
-    questionEn: 'Today or tomorrow?',
+    questionUk: 'Сьогодні чи завтра?',
     options: [
-      { choice: 'A', label: 'Dzisiaj', labelEn: 'Today', tag: 'dzis' },
-      { choice: 'B', label: 'Jutro', labelEn: 'Tomorrow', tag: 'jutro' },
+      { choice: 'A', label: 'Dzisiaj', labelUk: 'Сьогодні', tag: 'dzis' },
+      { choice: 'B', label: 'Jutro', labelUk: 'Завтра', tag: 'jutro' },
     ],
   },
   {
     id: 7,
     category: 'Miejsce',
-    categoryEn: 'Place',
+    categoryUk: 'Місце',
     question: 'Gdzie wolisz być?',
-    questionEn: 'Where do you prefer to be?',
+    questionUk: 'Де більше хочеш бути?',
     options: [
-      { choice: 'A', label: 'Na dworze', labelEn: 'Outdoors', tag: 'outdoor' },
-      { choice: 'B', label: 'W środku', labelEn: 'Indoors', tag: 'indoor' },
+      { choice: 'A', label: 'Na dworze', labelUk: 'На вулиці', tag: 'outdoor' },
+      { choice: 'B', label: 'W środku', labelUk: 'У приміщенні', tag: 'indoor' },
     ],
   },
   {
     id: 8,
     category: 'Miejsce',
-    categoryEn: 'Place',
+    categoryUk: 'Місце',
     question: 'Jak daleko pojedziesz?',
-    questionEn: 'How far are you willing to travel?',
+    questionUk: 'Як далеко готовий/готова поїхати?',
     requiresLocation: true,
     options: [
-      { choice: 'A', label: 'Blisko domu', labelEn: 'Close to home', tag: 'blisko' },
-      { choice: 'B', label: 'Mogę dojechać dalej', labelEn: 'Across the city', tag: 'cale_miasto' },
+      { choice: 'A', label: 'Blisko domu', labelUk: 'Поруч із домом', tag: 'blisko' },
+      { choice: 'B', label: 'Mogę dojechać dalej', labelUk: 'Можу поїхати далі', tag: 'cale_miasto' },
     ],
   },
   {
     id: 19,
     category: 'Transport',
-    categoryEn: 'Transport',
+    categoryUk: 'Транспорт',
     question: 'Czym chcesz się poruszać?',
-    questionEn: 'How do you want to get around?',
+    questionUk: 'Чим хочеш пересуватися?',
     options: [
-      { choice: 'A', label: 'Auto', labelEn: 'Car', tag: 'transport_auto' },
-      { choice: 'B', label: 'Komunikacja miejska', labelEn: 'Public transit', tag: 'transport_komunikacja' },
-      { choice: 'C', label: 'Rower', labelEn: 'Bike', tag: 'transport_rower' },
-      { choice: 'D', label: 'Pieszo', labelEn: 'On foot', tag: 'transport_pieszo' },
+      { choice: 'A', label: 'Auto', labelUk: 'Авто', tag: 'transport_auto' },
+      { choice: 'B', label: 'Komunikacja miejska', labelUk: 'Громадський транспорт', tag: 'transport_komunikacja' },
+      { choice: 'C', label: 'Rower', labelUk: 'Велосипед', tag: 'transport_rower' },
+      { choice: 'D', label: 'Pieszo', labelUk: 'Пішки', tag: 'transport_pieszo' },
     ],
   },
   {
     id: 9,
     category: 'Miejsce',
-    categoryEn: 'Place',
+    categoryUk: 'Місце',
     question: 'Jak się poruszasz?',
-    questionEn: 'What are your mobility needs?',
+    questionUk: 'Як пересуваєшся?',
     options: [
       {
         choice: 'A',
         label: 'Potrzebuję wygody (mało chodzenia, ławki, winda)',
-        labelEn: 'Step-free & comfort (little walking, benches, elevator)',
+        labelUk: 'Потрібен комфорт (мало ходьби, лавки, ліфт)',
         tag: 'dostepnosc',
       },
-      { choice: 'B', label: 'Bez ograniczeń', labelEn: 'No limitations', tag: 'pelna_mobilnosc' },
+      { choice: 'B', label: 'Bez ograniczeń', labelUk: 'Без обмежень', tag: 'pelna_mobilnosc' },
     ],
   },
   {
     id: 10,
     category: 'Rodzaj',
-    categoryEn: 'Activity type',
+    categoryUk: 'Формат',
     question: 'Wolisz…',
-    questionEn: 'Do you prefer…',
+    questionUk: 'Що більше до вподоби…',
     options: [
-      { choice: 'A', label: 'Coś spokojnego', labelEn: 'Something calm', tag: 'spokojnie' },
-      { choice: 'B', label: 'Coś aktywnego', labelEn: 'Something active', tag: 'aktywnie' },
+      { choice: 'A', label: 'Coś spokojnego', labelUk: 'Щось спокійне', tag: 'spokojnie' },
+      { choice: 'B', label: 'Coś aktywnego', labelUk: 'Щось активне', tag: 'aktywnie' },
     ],
   },
   {
     id: 11,
     category: 'Rodzaj',
-    categoryEn: 'Activity type',
+    categoryUk: 'Формат',
     question: 'Wolisz…',
-    questionEn: 'Do you prefer…',
+    questionUk: 'Що більше до вподоби…',
     options: [
-      { choice: 'A', label: 'Oglądać / słuchać', labelEn: 'Watching / listening', tag: 'widz' },
-      { choice: 'B', label: 'Brać udział (warsztaty, gry)', labelEn: 'Participating (workshops, games)', tag: 'uczestnik' },
+      { choice: 'A', label: 'Oglądać / słuchać', labelUk: 'Дивитися / слухати', tag: 'widz' },
+      { choice: 'B', label: 'Brać udział (warsztaty, gry)', labelUk: 'Брати участь (майстер-класи, ігри)', tag: 'uczestnik' },
     ],
   },
   {
     id: 12,
     category: 'Budżet',
-    categoryEn: 'Budget',
+    categoryUk: 'Бюджет',
     question: 'Ile chcesz wydać?',
-    questionEn: 'How much do you want to spend?',
+    questionUk: 'Скільки хочеш витратити?',
     options: [
-      { choice: 'A', label: 'Za darmo', labelEn: 'Free', tag: 'darmowe' },
-      { choice: 'B', label: 'Mogę zapłacić', labelEn: 'Paid is fine', tag: 'platne' },
+      { choice: 'A', label: 'Za darmo', labelUk: 'Безкоштовно', tag: 'darmowe' },
+      { choice: 'B', label: 'Mogę zapłacić', labelUk: 'Можу заплатити', tag: 'platne' },
     ],
   },
   {
     id: 13,
     category: 'Budżet',
-    categoryEn: 'Budget',
+    categoryUk: 'Бюджет',
     question: 'Jeśli płatne, to ile?',
-    questionEn: 'If paid, how much?',
+    questionUk: 'Якщо платно, то скільки?',
     condition: { questionId: 12, choice: 'B' },
     options: [
-      { choice: 'A', label: 'Do 30 zł', labelEn: 'Up to 30 PLN', tag: 'tanie' },
-      { choice: 'B', label: 'Od 50 zł', labelEn: '50 PLN and up', tag: 'drogie' },
+      { choice: 'A', label: 'Do 30 zł', labelUk: 'До 30 зл', tag: 'tanie' },
+      { choice: 'B', label: 'Od 50 zł', labelUk: 'Від 50 зл', tag: 'drogie' },
     ],
   },
   {
     id: 14,
     category: 'Towarzystwo',
-    categoryEn: 'Company',
+    categoryUk: 'Компанія',
     question: 'Z kim idziesz?',
-    questionEn: 'Who are you going with?',
+    questionUk: 'З ким ідеш?',
     options: [
-      { choice: 'A', label: 'Sam / sama', labelEn: 'Solo', tag: 'solo' },
-      { choice: 'B', label: 'Z kimś', labelEn: 'With someone', tag: 'grupa' },
+      { choice: 'A', label: 'Sam / sama', labelUk: 'Сам / сама', tag: 'solo' },
+      { choice: 'B', label: 'Z kimś', labelUk: 'З кимось', tag: 'grupa' },
     ],
   },
   {
     id: 15,
     category: 'Towarzystwo',
-    categoryEn: 'Company',
+    categoryUk: 'Компанія',
     question: 'Idziesz z dziećmi?',
-    questionEn: 'Are you going with kids?',
+    questionUk: 'Ідеш із дітьми?',
     options: [
-      { choice: 'A', label: 'Tak', labelEn: 'Yes', tag: 'z_dziecmi' },
-      { choice: 'B', label: 'Nie', labelEn: 'No', tag: 'bez_dzieci' },
+      { choice: 'A', label: 'Tak', labelUk: 'Так', tag: 'z_dziecmi' },
+      { choice: 'B', label: 'Nie', labelUk: 'Ні', tag: 'bez_dzieci' },
     ],
   },
   {
     id: 16,
     category: 'Towarzystwo',
-    categoryEn: 'Company',
+    categoryUk: 'Компанія',
     question: 'Ile lat mają dzieci?',
-    questionEn: 'How old are the kids?',
+    questionUk: 'Скільки років дітям?',
     condition: { questionId: 15, choice: 'A' },
     options: [
-      { choice: 'A', label: 'Do 6 lat', labelEn: 'Up to 6 years old', tag: 'dzieci_male' },
-      { choice: 'B', label: 'Powyżej 6 lat', labelEn: 'Over 6 years old', tag: 'dzieci_starsze' },
+      { choice: 'A', label: 'Do 6 lat', labelUk: 'До 6 років', tag: 'dzieci_male' },
+      { choice: 'B', label: 'Powyżej 6 lat', labelUk: 'Старше 6 років', tag: 'dzieci_starsze' },
     ],
   },
   {
     id: 17,
     category: 'Towarzystwo',
-    categoryEn: 'Company',
+    categoryUk: 'Компанія',
     question: 'Potrzebujesz miejsca na wózek?',
-    questionEn: 'Do you need stroller access?',
+    questionUk: 'Чи потрібне місце для дитячого візка?',
     condition: { questionId: 15, choice: 'A' },
     options: [
-      { choice: 'A', label: 'Tak', labelEn: 'Yes', tag: 'wozek' },
-      { choice: 'B', label: 'Nie', labelEn: 'No', tag: null },
+      { choice: 'A', label: 'Tak', labelUk: 'Так', tag: 'wozek' },
+      { choice: 'B', label: 'Nie', labelUk: 'Ні', tag: null },
     ],
   },
   {
     id: 18,
     category: 'Język',
-    categoryEn: 'Language',
+    categoryUk: 'Мова',
     question: 'W jakim języku wolisz wydarzenia?',
-    questionEn: 'What event language do you prefer?',
+    questionUk: 'Якою мовою бажаєш події?',
     options: [
-      { choice: 'A', label: 'Po polsku', labelEn: 'Polish', tag: 'jezyk_pl' },
-      { choice: 'B', label: 'W innym języku (EN / UA)', labelEn: 'Other language (EN / UA)', tag: 'jezyk_obcy' },
+      { choice: 'A', label: 'Po polsku', labelUk: 'Польською', tag: 'jezyk_pl' },
+      { choice: 'B', label: 'W innym języku (EN / UA)', labelUk: 'Іншою мовою (EN / UA)', tag: 'jezyk_obcy' },
     ],
   },
 ]

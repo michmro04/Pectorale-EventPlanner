@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Contrast, Moon, Sun, Type } from 'lucide-react'
+import { Contrast, Globe, Moon, Sun, Type } from 'lucide-react'
+import { useLanguage } from '../i18n/LanguageContext'
 
 type ColorScheme = 'light' | 'dark'
 type FontSize = 'small' | 'medium' | 'large'
@@ -27,13 +28,14 @@ function loadInitialPrefs(): SavedPrefs {
       }
     }
   } catch {
-    // ignoruj błędy odczytu localStorage
+    // ignoruj błędy odczytu
   }
   return { scheme: 'light', highContrast: false, fontSize: 'medium' }
 }
 
 export function AccessibilityBar() {
   const [prefs, setPrefs] = useState<SavedPrefs>(loadInitialPrefs)
+  const { lang, setLang, t } = useLanguage()
 
   useEffect(() => {
     const themeAttr = prefs.highContrast
@@ -54,55 +56,77 @@ export function AccessibilityBar() {
 
   return (
     <header
-      aria-label="Ustawienia dostępności"
-      className="top-0 z-40 w-full border-b-2 border-border bg-surface/95 px-4 py-2.5 backdrop-blur sm:sticky"
+      aria-label={t.a11yBarTitle}
+      className="sticky top-0 z-40 w-full border-b-2 border-border bg-surface/95 px-4 py-2.5 backdrop-blur"
     >
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 sm:justify-between">
-        <span className="hidden text-xs font-bold uppercase tracking-wider text-muted sm:inline">
-          Pectorale - Event Planner
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted">
+          {t.a11yBarTitle}
         </span>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* 1. Motyw: Jasny / Ciemny */}
+          {/* Język: PL / UA */}
           <div
             role="group"
-            aria-label="Motyw kolorystyczny"
+            aria-label={t.langLabel}
+            className="inline-flex items-center rounded-xl border border-border bg-bg p-0.5"
+          >
+            <span className="px-2 text-muted" aria-hidden="true">
+              <Globe className="h-3.5 w-3.5" />
+            </span>
+            {(
+              [
+                { code: 'pl', badge: 'PL' },
+                { code: 'uk', badge: 'UA' },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                aria-pressed={lang === item.code}
+                onClick={() => setLang(item.code)}
+                className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold uppercase transition ${
+                  lang === item.code ? 'bg-accent text-white' : 'text-ink hover:bg-surface'
+                }`}
+              >
+                {item.badge}
+              </button>
+            ))}
+          </div>
+
+          {/* Motyw: Jasny / Ciemny */}
+          <div
+            role="group"
+            aria-label={t.themeGroupLabel}
             className="inline-flex rounded-xl border border-border bg-bg p-0.5"
           >
             <button
               type="button"
-              aria-label="Motyw jasny"
               aria-pressed={prefs.scheme === 'light'}
               onClick={() => setPrefs((p) => ({ ...p, scheme: 'light' }))}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                prefs.scheme === 'light'
-                  ? 'bg-accent text-white'
-                  : 'text-ink hover:bg-surface'
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                prefs.scheme === 'light' ? 'bg-accent text-white' : 'text-ink hover:bg-surface'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Jasny</span>
+              {t.light}
             </button>
             <button
               type="button"
-              aria-label="Motyw ciemny"
               aria-pressed={prefs.scheme === 'dark'}
               onClick={() => setPrefs((p) => ({ ...p, scheme: 'dark' }))}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                prefs.scheme === 'dark'
-                  ? 'bg-accent text-white'
-                  : 'text-ink hover:bg-surface'
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                prefs.scheme === 'dark' ? 'bg-accent text-white' : 'text-ink hover:bg-surface'
               }`}
             >
               <Moon className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Ciemny</span>
+              {t.dark}
             </button>
           </div>
 
-          {/* 2. Wysoki kontrast (działa dla Jasnego i Ciemnego) */}
+          {/* Wysoki kontrast */}
           <button
             type="button"
-            aria-label="Wysoki kontrast"
             aria-pressed={prefs.highContrast}
             onClick={() => setPrefs((p) => ({ ...p, highContrast: !p.highContrast }))}
             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
@@ -112,15 +136,13 @@ export function AccessibilityBar() {
             }`}
           >
             <Contrast className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">
-              Wysoki kontrast: {prefs.highContrast ? 'WŁ.' : 'WYŁ.'}
-            </span>
+            {t.highContrast}: {prefs.highContrast ? t.on : t.off}
           </button>
 
-          {/* 3. Rozmiar czcionki: Mała / Średnia / Duża */}
+          {/* Rozmiar czcionki */}
           <div
             role="group"
-            aria-label="Rozmiar czcionki"
+            aria-label={t.fontGroupLabel}
             className="inline-flex items-center rounded-xl border border-border bg-bg p-0.5"
           >
             <span className="px-2 text-muted" aria-hidden="true">
@@ -128,9 +150,9 @@ export function AccessibilityBar() {
             </span>
             {(
               [
-                { id: 'small', label: 'Mała', badge: 'A-' },
-                { id: 'medium', label: 'Średnia', badge: 'A' },
-                { id: 'large', label: 'Duża', badge: 'A+' },
+                { id: 'small', label: t.fontSmall, badge: 'A-' },
+                { id: 'medium', label: t.fontMedium, badge: 'A' },
+                { id: 'large', label: t.fontLarge, badge: 'A+' },
               ] as const
             ).map((item) => {
               const active = prefs.fontSize === item.id
@@ -138,10 +160,9 @@ export function AccessibilityBar() {
                 <button
                   key={item.id}
                   type="button"
-                  aria-label={`Czcionka ${item.label.toLowerCase()}`}
                   aria-pressed={active}
                   onClick={() => setPrefs((p) => ({ ...p, fontSize: item.id }))}
-                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                     active ? 'bg-accent text-white' : 'text-ink hover:bg-surface'
                   }`}
                 >
