@@ -1,111 +1,142 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+/* 1. JASNY (domyślny) */
+:root,
+html[data-theme='light'] {
+  --theme-bg: #f6f7fb;
+  --theme-surface: #ffffff;
+  --theme-ink: #111827;
+  --theme-muted: #4b5563;
+  --theme-accent: #0f766e;
+  --theme-accent-soft: #ccfbf1;
+  --theme-border: #e5e7eb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+/* 2. CIEMNY */
+html[data-theme='dark'] {
+  --theme-bg: #0b1120;
+  --theme-surface: #1e293b;
+  --theme-ink: #f8fafc;
+  --theme-muted: #94a3b8;
+  --theme-accent: #2dd4bf;
+  --theme-accent-soft: #134e4a;
+  --theme-border: #334155;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+/* 3. JASNY WYSOKOKONTRASTOWY (WCAG AAA: czysta biel + czerń + głęboki granat) */
+html[data-theme='hc-light'] {
+  --theme-bg: #ffffff;
+  --theme-surface: #ffffff;
+  --theme-ink: #000000;
+  --theme-muted: #111111;
+  --theme-accent: #003399;
+  --theme-accent-soft: #e0e7ff;
+  --theme-border: #000000;
+}
+
+/* 4. CIEMNY WYSOKOKONTRASTOWY (WCAG AAA: czysta czerń + biel + jaskrawy żółty) */
+html[data-theme='hc-dark'] {
+  --theme-bg: #000000;
+  --theme-surface: #0a0a0a;
+  --theme-ink: #ffffff;
+  --theme-muted: #fde047;
+  --theme-accent: #facc15;
+  --theme-accent-soft: #27272a;
+  --theme-border: #ffffff;
+}
+
+/* W ciemnym wysokim kontraście przyciski bg-accent mają żółte tło -> wymuszamy czarny tekst */
+html[data-theme='hc-dark'] .bg-accent {
+  color: #000000 !important;
+}
+
+/* Wyraźniejsze obramowania i fokus w obu trybach wysokiego kontrastu */
+html[data-theme='hc-light'] *:focus-visible,
+html[data-theme='hc-dark'] *:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
+}
+
+/* 3 ROZMIARY CZCIONKI (skalują wszystkie jednostki rem w Tailwindzie) */
+html[data-font-size='small'] {
+  font-size: 14px;
+}
+
+html[data-font-size='medium'] {
+  font-size: 16px;
+}
+
+html[data-font-size='large'] {
+  font-size: 19px;
+}
+
+@theme inline {
+  --color-bg: var(--theme-bg);
+  --color-surface: var(--theme-surface);
+  --color-ink: var(--theme-ink);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --color-accent-soft: var(--theme-accent-soft);
+  --color-border: var(--theme-border);
 }
 
 body {
+  background-color: var(--theme-bg);
+  color: var(--theme-ink);
   margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.quiz-row {
+  --tile-gap: clamp(0.65rem, 1.8vw, 1.5rem);
+  --cols: 3;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: var(--tile-gap);
+  width: 100%;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+.quiz-row[data-cols='4'] {
+  --cols: 4;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+.quiz-tile {
+  flex: 0 0 auto;
+  width: min(calc((100% - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)), 46vh);
+  aspect-ratio: 1 / 1;
+  padding: clamp(0.75rem, 7cqi, 2rem);
+  container-type: inline-size;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.quiz-tile-badge {
+  width: clamp(1.75rem, 15cqi, 3rem);
+  height: clamp(1.75rem, 15cqi, 3rem);
+  font-size: clamp(0.75rem, 6cqi, 1.15rem);
+}
+
+.quiz-tile-label {
+  font-size: clamp(0.9rem, 11cqi, 2.5rem);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.quiz-tile-label--long {
+  font-size: clamp(0.72rem, 7.2cqi, 1.65rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Dopasowanie fontu w kwadratach quizu dla rozmiaru małego i dużego */
+html[data-font-size='small'] .quiz-tile-label {
+  font-size: clamp(0.8rem, 9.5cqi, 2.1rem);
+}
+
+html[data-font-size='large'] .quiz-tile-label {
+  font-size: clamp(1.05rem, 12.5cqi, 2.8rem);
+}
+
+html[data-font-size='large'] .quiz-tile-label--long {
+  font-size: clamp(0.85rem, 8.2cqi, 1.85rem);
 }
