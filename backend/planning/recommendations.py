@@ -4,7 +4,9 @@ from typing import Any
 
 from planning.distance import distance_km
 
-TAGGED_EVENTS_FILE = Path(__file__).resolve().with_name("events.json")
+TAGGED_EVENTS_FILE = (
+    Path(__file__).resolve().parents[2] / "trojmiasto-scraper" / "events.json"
+)
 
 EXCLUSIVE_PAIRS = {
     frozenset({"wiek_ponizej_60", "wiek_60_plus"}),
@@ -26,7 +28,7 @@ def load_tagged_events() -> list[dict[str, Any]]:
     if not isinstance(events, list) or not all(
         isinstance(event, dict) for event in events
     ):
-        raise ValueError("planning/events.json must contain a list of events")
+        raise ValueError("trojmiasto-scraper/events.json must contain a list of events")
     return events
 
 
