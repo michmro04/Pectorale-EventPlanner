@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, Loader2 } from 'lucide-react'
+import { postJsonToBackend } from '../utils/apiClient.ts'
 import {
   QUIZ_QUESTIONS,
   type ChoiceKey,
@@ -22,9 +23,11 @@ export interface QuizPayload {
   answers: Record<number, AnswerRecord>
 }
 
+import type { BackendEventItem, PlanSessionData } from '../types/plan'
+
 interface DiscoveryQuizProps {
   onBackToStart: () => void
-  onComplete: (backendResponse: unknown) => void
+  onComplete: (sessionData: PlanSessionData) => void
 }
 
 function getVisibleQuestions(answers: Record<number, AnswerRecord>): QuizQuestion[] {
@@ -83,33 +86,36 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       .map((q) => updatedAnswers[q.id]?.tag)
       .filter((t): t is string => Boolean(t))
 
-    const payload: QuizPayload = {
+    const payload = {
       mode: 'quiz',
-      location,
+      location: {
+        address: location.address || 'Gdańsk',
+        lat: location.lat ?? 54.372,
+        lng: location.lng ?? 18.612,
+      },
       tags,
+      limit: 5,
       answers: updatedAnswers,
     }
 
     setIsSending(true)
-    const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
-    console.log('Wysyłam JSON z quizu:', payload)
+    console.log('Wysyłam JSON z quizu na /api/recommendations:', payload)
 
     try {
-      const response = await fetch(`${API_URL}/api/quiz`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const responseData = await postJsonToBackend<BackendEventItem[]>(
+        '/api/recommendations',
+        payload
+      )
+      console.log('Odebrano odpowiedź z backendu:', responseData)
+      const transportTag =
+        tags.find((t) => t.startsWith('transport_')) || 'transport_komunikacja'
+
+      onComplete({
+        events: responseData,
+        startLocation: payload.location,
+        transportTag,
+        startTime: '12:00',
       })
-
-      const responseData = await response.json().catch(() => null)
-
-      if (!response.ok) {
-        const detail = responseData?.detail ? JSON.stringify(responseData.detail) : response.statusText
-        throw new Error(`Błąd serwera (${response.status}): ${detail}`)
-      }
-
-      console.log('Odebrano JSON z backendu (/api/quiz):', responseData)
-      onComplete(responseData)
     } catch (err) {
       const msg =
         err instanceof Error
