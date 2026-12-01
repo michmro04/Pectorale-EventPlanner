@@ -130,8 +130,18 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   }
 
   const selectedChoice = answers[currentQuestion.id]?.choice
-  const questionCategory = lang === 'uk' ? currentQuestion.categoryUk : currentQuestion.category
-  const questionTitle = lang === 'uk' ? currentQuestion.questionUk : currentQuestion.question
+  const questionCategory =
+    lang === 'uk'
+      ? currentQuestion.categoryUk
+      : lang === 'en'
+        ? currentQuestion.categoryEn
+        : currentQuestion.category
+  const questionTitle =
+    lang === 'uk'
+      ? currentQuestion.questionUk
+      : lang === 'en'
+        ? currentQuestion.questionEn
+        : currentQuestion.question
 
   return (
     <div className="flex min-h-screen w-full flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
@@ -179,7 +189,12 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       <div className="quiz-row" data-cols={currentQuestion.options.length}>
         {currentQuestion.options.map((option) => {
           const isSelected = selectedChoice === option.choice
-          const label = lang === 'uk' ? option.labelUk : option.label
+          const label =
+            lang === 'uk'
+              ? option.labelUk
+              : lang === 'en'
+                ? option.labelEn
+                : option.label
           const isLongLabel = label.length > 24
 
           return (

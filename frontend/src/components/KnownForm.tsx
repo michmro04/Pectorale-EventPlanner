@@ -11,27 +11,27 @@ interface KnownFormProps {
 }
 
 const INTEREST_OPTIONS = [
-  { id: 'kultura', label: 'Kultura i wystawy', labelUk: 'Культура та виставки', tags: ['spokojnie', 'widz'] },
-  { id: 'muzyka', label: 'Koncerty i muzyka', labelUk: 'Концерти та музика', tags: ['widz'] },
-  { id: 'warsztaty', label: 'Warsztaty i rękodzieło', labelUk: 'Майстер-класи та рукоділля', tags: ['uczestnik'] },
-  { id: 'sport', label: 'Sport i ruch', labelUk: 'Спорт і рух', tags: ['aktywnie'] },
-  { id: 'spacer', label: 'Spacer i zwiedzanie', labelUk: 'Прогулянки та екскурсії', tags: ['aktywnie', 'outdoor'] },
-  { id: 'integracja', label: 'Spotkania i gry (ludzie)', labelUk: 'Зустрічі та настільні ігри', tags: ['uczestnik', 'grupa'] },
+  { id: 'kultura', label: 'Kultura i wystawy', labelUk: 'Культура та виставки', labelEn: 'Culture & exhibitions', tags: ['spokojnie', 'widz'] },
+  { id: 'muzyka', label: 'Koncerty i muzyka', labelUk: 'Концерти та музика', labelEn: 'Concerts & music', tags: ['widz'] },
+  { id: 'warsztaty', label: 'Warsztaty i rękodzieło', labelUk: 'Майстер-класи та рукоділля', labelEn: 'Workshops & crafts', tags: ['uczestnik'] },
+  { id: 'sport', label: 'Sport i ruch', labelUk: 'Спорт і рух', labelEn: 'Sports & fitness', tags: ['aktywnie'] },
+  { id: 'spacer', label: 'Spacer i zwiedzanie', labelUk: 'Прогулянки та екскурсії', labelEn: 'Walking & sightseeing', tags: ['aktywnie', 'outdoor'] },
+  { id: 'integracja', label: 'Spotkania i gry (ludzie)', labelUk: 'Зустрічі та настільні ігри', labelEn: 'Meetups & board games', tags: ['uczestnik', 'grupa'] },
 ]
 
 const TRANSPORT_OPTIONS = [
-  { id: 'transport_komunikacja', label: 'Komunikacja miejska', labelUk: 'Громадський транспорт' },
-  { id: 'transport_pieszo', label: 'Pieszo', labelUk: 'Пішки' },
-  { id: 'transport_rower', label: 'Rower', labelUk: 'Велосипед' },
-  { id: 'transport_auto', label: 'Auto', labelUk: 'Авто' },
+  { id: 'transport_komunikacja', label: 'Komunikacja miejska', labelUk: 'Громадський транспорт', labelEn: 'Public transit' },
+  { id: 'transport_pieszo', label: 'Pieszo', labelUk: 'Пішки', labelEn: 'On foot' },
+  { id: 'transport_rower', label: 'Rower', labelUk: 'Велосипед', labelEn: 'Bike' },
+  { id: 'transport_auto', label: 'Auto', labelUk: 'Авто', labelEn: 'Car' },
 ]
 
 const EXTRA_NEEDS = [
-  { id: 'dostepnosc', label: 'Bez barier (winda, mało chodzenia, toaleta)', labelUk: 'Без бар’єрів (ліфт, мало ходьби, туалет)' },
-  { id: 'z_dziecmi', label: 'Idę z dziećmi', labelUk: 'Іду з дітьми' },
-  { id: 'wozek', label: 'Miejsce na wózek', labelUk: 'Місце для дитячого візка' },
-  { id: 'jezyk_obcy', label: 'Wydarzenia w języku EN / UA', labelUk: 'Події мовою EN / UA' },
-  { id: 'wiek_60_plus', label: 'Oferta przyjazna seniorom (60+)', labelUk: 'Події для старших людей (60+)' },
+  { id: 'dostepnosc', label: 'Bez barier (winda, mało chodzenia, toaleta)', labelUk: 'Без бар’єрів (ліфт, мало ходьби, туалет)', labelEn: 'Step-free (elevator, little walking, toilet)' },
+  { id: 'z_dziecmi', label: 'Idę z dziećmi', labelUk: 'Іду з дітьми', labelEn: 'Going with kids' },
+  { id: 'wozek', label: 'Miejsce na wózek', labelUk: 'Місце для дитячого візка', labelEn: 'Stroller access' },
+  { id: 'jezyk_obcy', label: 'Wydarzenia w języku EN / UA', labelUk: 'Події мовою EN / UA', labelEn: 'Events in EN / UA' },
+  { id: 'wiek_60_plus', label: 'Oferta przyjazna seniorom (60+)', labelUk: 'Події для старших людей (60+)', labelEn: 'Senior-friendly (60+)' },
 ]
 
 function buildTagsFromForm(params: {
@@ -327,8 +327,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                           : 'border-border bg-bg text-ink hover:border-accent'
                       }`}
                     >
-                      {lang === 'uk' ? tr.labelUk : tr.label}
-                    </button>
+                    {lang === 'uk' ? tr.labelUk : lang === 'en' ? tr.labelEn : tr.label}                    </button>
                   )
                 })}
               </div>

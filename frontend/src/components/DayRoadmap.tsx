@@ -68,6 +68,44 @@ const TAG_LABELS_UK: Record<string, string> = {
   jezyk_obcy: 'EN / UA',
 }
 
+const TAG_LABELS_EN: Record<string, string> = {
+  wiek_ponizej_60: 'under 60',
+  wiek_40_plus: '40+',
+  wiek_60_plus: '60+',
+  kobieta: 'for women',
+  mezczyzna: 'for men',
+  czas_krotki: 'under 4 hrs',
+  czas_dlugi: 'over 4 hrs',
+  rano: 'morning',
+  popoludnie: 'afternoon',
+  wieczor: 'evening',
+  dzis: 'today',
+  jutro: 'tomorrow',
+  outdoor: 'outdoors',
+  indoor: 'indoors',
+  blisko: 'nearby',
+  cale_miasto: 'city-wide',
+  dostepnosc: 'step-free',
+  pelna_mobilnosc: 'full mobility',
+  spokojnie: 'calm',
+  aktywnie: 'active',
+  widz: 'spectator',
+  uczestnik: 'interactive',
+  darmowe: 'free',
+  platne: 'paid',
+  tanie: 'up to 30 PLN',
+  drogie: '50+ PLN',
+  solo: 'solo',
+  grupa: 'group',
+  z_dziecmi: 'kid-friendly',
+  bez_dzieci: 'no kids',
+  dzieci_male: 'kids under 6',
+  dzieci_starsze: 'kids 6+',
+  wozek: 'stroller access',
+  jezyk_pl: 'in Polish',
+  jezyk_obcy: 'EN / UA',
+}
+
 // Przełącznik środka transportu na ekranie wyniku (etykiety z tłumaczeń: t[tag])
 const TRANSPORT_OPTIONS = [
   { tag: 'transport_komunikacja', icon: Bus },
@@ -187,8 +225,11 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   const isOutdoor = currentEvent.Tags?.includes('outdoor')
   const hasLongDescription = (currentEvent.Description || '').length > 280
 
-  const formatTag = (tag: string) =>
-    lang === 'uk' ? TAG_LABELS_UK[tag] || tag : tag
+  const formatTag = (tag: string) => {
+    if (lang === 'uk') return TAG_LABELS_UK[tag] || tag
+    if (lang === 'en') return TAG_LABELS_EN[tag] || tag
+    return tag
+  }
 
   return (
     <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-8">
@@ -332,8 +373,10 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                       {typeof routeInfo.durationMin === 'number'
                         ? ` • ${t.routeApproxMin.replace('{min}', String(routeInfo.durationMin))}`
                         : ''}
-                      {typeof routeInfo.distanceKm === 'number'
-                        ? ` (${routeInfo.distanceKm.toLocaleString(lang === 'uk' ? 'uk-UA' : 'pl-PL')} km)`
+                     {typeof routeInfo.distanceKm === 'number'
+                        ? ` (${routeInfo.distanceKm.toLocaleString(
+                            lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-US' : 'pl-PL'
+                        )} km)`
                         : ''}
                       {typeof routeInfo.transfers === 'number' &&
                       transportTag === 'transport_komunikacja'
