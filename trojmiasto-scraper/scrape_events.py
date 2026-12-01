@@ -30,6 +30,7 @@ MAX_GEMINI_RETRIES = 3
 RETRYABLE_GEMINI_STATUS_CODES = {429, 500, 502, 503, 504}
 FIELDS = [
     ("Title", ".event__item__title"),
+    ("url", ".event__item__title"),
     ("Hour", ".event__item__date__hour"),
     ("Address", ".event__item__location"),
     ("Description", ".event__item__title__name"),
@@ -73,7 +74,12 @@ def extract_event_data(
     for event in soup.select(EVENT_SELECTOR):
         row = {}
         for label, field_selector in FIELDS:
-            
+            if label == "url":
+                link = event.select_one(field_selector)
+                href = link.get("href") if link else None
+                row["url"] = urljoin(URL, href) if href else ""
+                continue
+
             if label == "Address":
                 location_element = event.select_one(f"{field_selector} a")
                 location_href = (
@@ -408,7 +414,7 @@ def main() -> None:
     with output_path.open("r", encoding="utf-8") as json_file:
         events = json.load(json_file)
 
-    events = create_tags(events)
+    #events = create_tags(events)
     generate_json(events, output_path)
 
     for index, event in enumerate(events, start=1):
