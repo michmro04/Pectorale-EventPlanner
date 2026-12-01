@@ -120,3 +120,14 @@ class Event(BaseModel):
 
 class EventWithDistance(Event):
     distance_km: float | None = None  # w linii prostej; None = wydarzenie bez współrzędnych
+
+
+class RecommendationLocation(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class RecommendationRequest(BaseModel):
+    tags: list[str] = Field(min_length=1)
+    location: RecommendationLocation
+    limit: int = Field(default=5, ge=1, le=50)

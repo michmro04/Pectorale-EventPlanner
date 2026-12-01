@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
+from typing import Any
 
 import httpx
 from dotenv import load_dotenv
@@ -9,16 +10,18 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv()  # przed importem serwisu - czyta ROUTING_URL itp.
 
 from models import (ALL_MODES, BatchGeocodeItem, BatchGeocodeRequest, CompareRequest,
-                    CompareRow, Mode, Place, RoutesResponse)
+                    CompareRow, Mode, Place, RecommendationRequest, RoutesResponse)
 from routing.motis import MotisUnavailable, NoRoute
 from routing.service import RoutingService
 from events.loader import load_events
 from models import Event, EventWithDistance
 from planning.distance import events_by_distance
+from planning.recommendations import load_tagged_events, recommend_events
 
 routing: RoutingService
 
 events: list[Event] = load_events()
+tagged_events = load_tagged_events()
 print(f"Wczytano {len(events)} wydarzeń")
 
 
@@ -131,3 +134,17 @@ def get_nearby_events(
 ):
     """Wydarzenia posortowane od najbliższego, z odległością w linii prostej (km)."""
     return events_by_distance(events, lat, lng, radius_km, limit, include_unknown)
+
+
+@app.post("/api/recommendations")
+def get_recommendations(
+    request: RecommendationRequest,
+) -> list[dict[str, Any]]:
+    """Top wydarzenia dopasowane do tagów użytkownika i posortowane od najbliższych."""
+    return recommend_events(
+        tagged_events,
+        request.tags,
+        request.location.lat,
+        request.location.lng,
+        request.limit,
+    )
