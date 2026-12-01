@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-export type Lang = 'pl' | 'uk'
+export type Lang = 'pl' | 'uk' | 'en'
 
 const STORAGE_KEY = 'gdansk_lang'
 
@@ -225,11 +225,122 @@ const TRANSLATIONS = {
     transport_komunikacja: 'Громадський транспорт',
     transport_auto: 'Авто',
   },
+  en: {
+    // AccessibilityBar
+    a11yBarTitle: 'Accessibility & View',
+    themeGroupLabel: 'Color theme',
+    light: 'Light',
+    dark: 'Dark',
+    highContrast: 'High contrast',
+    on: 'ON',
+    off: 'OFF',
+    fontGroupLabel: 'Font size',
+    fontSmall: 'Small',
+    fontMedium: 'Medium',
+    fontLarge: 'Large',
+    langLabel: 'Language',
+
+    // StartChoice
+    appBadge: 'Gdańsk Today',
+    startTitle: 'You have free time. How should we spend it today?',
+    startSubtitle: 'Pick a path — we will put together a tailored plan in just a few steps.',
+    knownTitle: 'I know what I want to do',
+    knownDesc: 'Enter your timeframe, starting point, budget, and interests to get a concrete plan right away.',
+    quizTitle: "I don't know what to do",
+    quizDesc: 'Answer a few quick tile questions and we will match an event to your mood.',
+
+    // AddressPicker
+    addressLabel: 'Where are you starting from? (type an address/stop, click the map, or use GPS)',
+    addressPlaceholder: 'e.g. Pilotów 11, Wrzeszcz PKP, Długi Targ...',
+    useGps: 'Use GPS',
+    gpsUnsupported: 'Your browser does not support GPS — type an address or click on the map.',
+    gpsFetching: 'Getting GPS location...',
+    gpsDenied: 'GPS access denied — type an address or click a point on the map.',
+    myLocation: 'My location',
+    mapChecking: 'Looking up the clicked address...',
+    mapSelected: 'Selected point on map',
+    districtSelected: 'Selected district',
+    coordsLabel: 'Coordinates',
+
+    // DiscoveryQuiz
+    backToChoice: 'Back to start',
+    prevQuestion: 'Previous question',
+    locationRequiredQuiz: 'Please enter your starting point first (pick from list, click the map, or use GPS).',
+    sendingQuiz: 'Sending answers and finding suggestions...',
+    backendErrorFallback: 'Could not connect to the backend. Check if the server is running.',
+
+    // KnownForm
+    backToPath: 'Back to path selection',
+    knownBadge: 'Plan configurator',
+    knownHeading: 'Set your outing preferences',
+    knownSubheading: 'Provide your timeframe, starting point, and budget — we will match an event and route.',
+    secTimeTitle: '1. When and for how long?',
+    dayLabel: 'Day',
+    today: 'Today',
+    tomorrow: 'Tomorrow',
+    startFromLabel: 'Start from',
+    freeUntilLabel: 'Free until',
+    secBudgetTitle: '3. Budget and transport',
+    maxBudgetLabel: 'Max budget per person',
+    freeOnly: '0 PLN (free only)',
+    upToPln: 'up to {amount} PLN',
+    currencyShort: 'PLN',
+    transportLabel: 'Transport mode',
+    secInterestsTitle: '4. What are you interested in?',
+    environmentLabel: 'Environment',
+    envAny: 'Either',
+    envIndoor: 'Indoors',
+    envOutdoor: 'Outdoors',
+    extrasLabel: 'Extra needs & accessibility',
+    keywordLabel: 'Looking for something specific? (optional)',
+    keywordPlaceholder: 'e.g. jazz concert, board games, theater, running...',
+    locationRequiredForm: 'Please enter your starting point (pick from list, click the map, or use GPS).',
+    timeError: 'End time must be later than start time.',
+    submittingBtn: 'Waiting for backend response...',
+    submitBtn: 'Show my plan for today →',
+
+    // DayRoadmap
+    noEventsFound: 'No events found matching your criteria.',
+    backAndChange: 'Go back and change answers',
+    newSearch: 'New search',
+    saveJpg: 'Save JPG',
+    downloadPdf: 'Download PDF',
+    bestMatchBadge: 'Best match • Suggestion {current} of {total}',
+    roadmapHeading: 'Your suggestion in Gdańsk',
+    departureLabel: 'Departure',
+    changeBtn: 'change',
+    saveBtn: 'Save',
+    startFromPrefix: 'Start from:',
+    routeCalculating: 'calculating route on backend...',
+    routeReady: 'Route calculated by backend',
+    routeApproxMin: 'approx. {min} min',
+    routeNoCoords: 'exact venue coordinates unavailable',
+    routePending: 'route will be calculated by the routing module',
+    defaultEventCategory: 'Event',
+    noData: 'no data',
+    indoors: 'Indoors',
+    outdoors: 'Outdoors',
+    matchScore: 'Match score:',
+    swapEvent: 'Swap event',
+    hourLabel: 'Time',
+    addressFieldLabel: 'Address',
+    ticketsLabel: 'Admission / Tickets',
+    collapseDesc: 'Show less',
+    expandDesc: 'Show full description',
+    destinationPrefix: 'Destination:',
+
+    // Transport labels
+    transport_pieszo: 'On foot',
+    transport_rower: 'Bike',
+    transport_komunikacja: 'Public transit',
+    transport_auto: 'Car',
+  },
 } as const
 
 export type TranslationDict = {
   [K in keyof (typeof TRANSLATIONS)['pl']]: string
 }
+
 interface LanguageContextValue {
   lang: Lang
   setLang: (next: Lang) => void
@@ -240,10 +351,12 @@ const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 function getInitialLang(): Lang {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'uk' ? 'uk' : 'pl'
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved === 'uk' || saved === 'en') return saved
   } catch {
-    return 'pl'
+    // ignoruj błędy localStorage
   }
+  return 'pl'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
