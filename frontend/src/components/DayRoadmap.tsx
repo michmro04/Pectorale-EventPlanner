@@ -15,7 +15,6 @@ import {
   Loader2,
   MapPin,
   Navigation,
-  RefreshCw,
   Tag,
   Ticket,
 } from 'lucide-react'
@@ -24,10 +23,12 @@ import { buildArrivalTime, parseEventHour } from '../utils/eventTime'
 import { RouteLegs } from './RouteLegs'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
+import { EditAnswersPanel } from './EditAnswersPanel'
 
 interface DayRoadmapProps {
   session: PlanSessionData
   onReset: () => void
+  onSessionChange: (next: PlanSessionData) => void
 }
 
 const TAG_LABELS_UK: Record<string, string> = {
@@ -114,7 +115,7 @@ const TRANSPORT_OPTIONS = [
   { tag: 'transport_auto', icon: Car },
 ] as const
 
-export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
+export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProps) {
   const { lang, t } = useLanguage()
   const { events, startLocation } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
@@ -127,6 +128,17 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   // Środek transportu: startowo z ankiety/formularza, użytkownik może go zmienić na ekranie wyniku
   const [transportTag, setTransportTag] = useState<string>(session.transportTag || 'transport_komunikacja')
   const [isExporting, setIsExporting] = useState(false)
+
+  // Po edycji wyborów lub Planie B środek transportu bierzemy z nowej sesji
+  useEffect(() => {
+    setTransportTag(session.transportTag || 'transport_komunikacja')
+  }, [session])
+
+  // Nowe propozycje po edycji wyborów -> zaczynamy od pierwszej
+  useEffect(() => {
+    setCurrentIndex(0)
+    setShowFullDesc(false)
+  }, [events])
 
   const currentEvent = events[currentIndex]
 
@@ -264,6 +276,15 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
           </button>
         </div>
       </div>
+
+      <EditAnswersPanel
+        session={session}
+        onSessionChange={onSessionChange}
+        currentNumber={currentIndex + 1}
+        total={events.length}
+        onShowNext={handleSwapEvent}
+        transportTag={transportTag}
+      />
 
       <div ref={roadmapRef} className="rounded-3xl bg-bg p-2 sm:p-4">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -435,16 +456,6 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                     {t.matchScore} <strong>{currentEvent.score}</strong>
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  disabled={events.length <= 1}
-                  onClick={handleSwapEvent}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-accent bg-accent-soft/50 px-3.5 py-2 text-xs font-bold text-accent transition hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  {t.swapEvent}
-                </button>
               </div>
 
               <h2 className="mt-4 text-xl font-bold sm:text-2xl">{currentEvent.Title}</h2>

@@ -158,6 +158,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         transportTag: transport,
         startTime,
         dayTag: day,
+        tags,
       })
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.backendErrorFallback
