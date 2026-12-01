@@ -1,4 +1,5 @@
-export type ChoiceKey = 'A' | 'B' | 'C'
+// 1. Zmień pierwszą linijkę pliku na:
+export type ChoiceKey = 'A' | 'B' | 'C' | 'D'
 
 export interface QuizOption {
   choice: ChoiceKey
@@ -205,6 +206,17 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     options: [
       { choice: 'A', label: 'Po polsku', tag: 'jezyk_pl' },
       { choice: 'B', label: 'W innym języku (EN / UA)', tag: 'jezyk_obcy' },
+    ],
+  },
+  {
+    id: 19,
+    category: 'Transport',
+    question: 'Czym chcesz się poruszać?',
+    options: [
+      { choice: 'A', label: 'Auto', tag: 'transport_auto' },
+      { choice: 'B', label: 'Komunikacja miejska', tag: 'transport_komunikacja' },
+      { choice: 'C', label: 'Rower', tag: 'transport_rower' },
+      { choice: 'D', label: 'Pieszo', tag: 'transport_pieszo' },
     ],
   },
 ]
