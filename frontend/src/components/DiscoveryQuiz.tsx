@@ -60,7 +60,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
 
   const handleSelectOption = async (option: QuizOption) => {
     if (currentQuestion.requiresLocation && !location.address.trim() && location.lat === null) {
-      setLocationError('Podaj najpierw skąd ruszasz (wybierz dzielnicę, wpisz adres lub kliknij GPS).')
+      setLocationError('Podaj najpierw skąd ruszasz (wybierz adres z listy, kliknij na mapie lub użyj GPS).')
       return
     }
     setLocationError(null)
@@ -107,18 +107,17 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       const planFromBackend: DayPlanResponse = await response.json()
       onComplete(planFromBackend)
     } catch {
+      const startAddr = location.address || 'Gdańsk'
       onComplete({
         ...MOCK_DAY_PLAN,
-        start_location: location.address || 'Gdańsk',
-        start_lat: location.lat,
-        start_lng: location.lng,
+        start_location: startAddr,
         events: MOCK_DAY_PLAN.events.map((ev, i) =>
           i === 0
             ? {
                 ...ev,
                 transit_before: {
                   ...ev.transit_before,
-                  from_location: location.address || 'Gdańsk',
+                  from_location: startAddr,
                 },
               }
             : ev
