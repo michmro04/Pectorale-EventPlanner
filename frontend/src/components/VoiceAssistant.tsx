@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Loader2, Mic, PhoneOff } from 'lucide-react'
 import {
   ConversationProvider,
@@ -6,6 +6,7 @@ import {
   useConversationClientTool,
 } from '@elevenlabs/react'
 import { API_URL } from '../utils/apiClient'
+import { stopScrolling } from '../utils/smoothScroll'
 import { useLanguage, type Lang } from '../i18n/LanguageContext'
 
 /** Parametry narzędzia `set_preferences` – nazwy jak w dashboardzie ElevenLabs. */
@@ -49,16 +50,62 @@ function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart, getAppContex
   const labels = LABELS[lang]
   const [error, setError] = useState<string | null>(null)
 
+  // Zakończenie rozmowy na prośbę użytkownika: czekamy, aż agent dokończy pożegnanie
+  const endRequestedRef = useRef(false)
+  const endTimerRef = useRef<number | null>(null)
+  const goodbyeStartedRef = useRef(false)
+  const clearEndRequest = () => {
+    endRequestedRef.current = false
+    goodbyeStartedRef.current = false
+    if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current)
+    endTimerRef.current = null
+  }
+
   const conversation = useConversation({
     onConnect: () => console.log('[voice] połączono'),
-    onDisconnect: (details) => console.log('[voice] rozłączono, powód:', details),
+    onDisconnect: (details) => {
+      console.log('[voice] rozłączono, powód:', details)
+      clearEndRequest()
+      stopScrolling()
+    },
     onStatusChange: (s) => console.log('[voice] status:', s),
-    onModeChange: (m) => console.log('[voice] tryb:', m),
+    onModeChange: (m) => {
+      console.log('[voice] tryb:', m)
+      // Agent skończył mówić pożegnanie -> rozłączamy (mikrofon przestaje słuchać)
+      if (endRequestedRef.current && m.mode === 'speaking') goodbyeStartedRef.current = true
+      if (endRequestedRef.current && goodbyeStartedRef.current && m.mode === 'listening') {
+        clearEndRequest()
+        conversationRef.current?.endSession()
+      }
+    },
     onError: (message) => {
       console.error('[voice] błąd:', message)
       setError(String(message))
     },
     onMessage: (msg) => console.log('[voice] wiadomość:', msg),
+  })
+  const conversationRef = useRef(conversation)
+  useEffect(() => {
+    conversationRef.current = conversation
+  })
+
+  const requestEnd = () => {
+    endRequestedRef.current = true
+    goodbyeStartedRef.current = false
+    // Zabezpieczenie: gdyby agent nic nie powiedział, rozłącz po 8 s
+    if (endTimerRef.current !== null) window.clearTimeout(endTimerRef.current)
+    endTimerRef.current = window.setTimeout(() => {
+      if (endRequestedRef.current) {
+        clearEndRequest()
+        conversationRef.current?.endSession()
+      }
+    }, 8000)
+    return 'The conversation will end right after your next sentence. Say a short goodbye now (one sentence), in the user language.'
+  }
+
+  useConversationClientTool('end_conversation', () => {
+    console.log('[voice] end_conversation')
+    return requestEnd()
   })
 
   // Narzędzia klienckie – nazwy muszą być identyczne jak w dashboardzie.
@@ -95,6 +142,7 @@ function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart, getAppContex
     console.log('[voice] app_action', JSON.stringify(params))
     const action = String(params?.action ?? '').trim()
     if (!action) return 'ERROR: action is required.'
+    if (action === 'end_conversation') return requestEnd()
     const value = params?.value === undefined || params.value === null ? undefined : String(params.value)
     try {
       const reply = onAppAction ? await onAppAction(action, value) : 'ok'

@@ -16,6 +16,7 @@ import {
   preferencesFromSession,
 } from './utils/voicePlan'
 import { callVoiceControl, waitForVoiceControls } from './utils/voiceBridge'
+import { voiceScroll } from './utils/smoothScroll'
 import type { PlanSessionData } from './types/plan'
 
 type Screen = 'start' | 'known' | 'quiz' | 'result'
@@ -75,22 +76,6 @@ function AppContent() {
     return describeProgress(voicePrefsRef.current)
   }
 
-  // Przewijanie strony głosem (o ~80% wysokości okna)
-  const scrollPage = (action: string): string => {
-    const step = Math.round(window.innerHeight * 0.8)
-    const max = document.documentElement.scrollHeight - window.innerHeight
-    const target =
-      action === 'scroll_top' ? 0
-      : action === 'scroll_bottom' ? max
-      : action === 'scroll_up' ? Math.max(0, window.scrollY - step)
-      : Math.min(max, window.scrollY + step)
-    window.scrollTo({ top: target, behavior: 'smooth' })
-    if (max <= 0) return 'The whole page already fits on screen; nothing to scroll.'
-    if (target >= max) return 'Scrolled to the bottom of the page.'
-    if (target <= 0) return 'Scrolled to the top of the page.'
-    return `Scrolled. Position: ${Math.round((target / max) * 100)}% of the page.`
-  }
-
   // Jedno narzędzie agenta do sterowania całą aplikacją: app_action(action, value)
   const handleAppAction = async (action: string, value?: string): Promise<string> => {
     const notOpen = (what: string) => `The ${what} is not open right now (current screen: ${screenRef.current}).`
@@ -138,7 +123,26 @@ function AppContent() {
       case 'scroll_up':
       case 'scroll_top':
       case 'scroll_bottom':
-        return scrollPage(action)
+      case 'scroll_auto':
+      case 'scroll_stop':
+        return voiceScroll(action, value)
+      case 'export_jpg':
+      case 'export_pdf':
+        return (await callVoiceControl('results', action)) ?? notOpen('results screen (export works only for a day plan)')
+      case 'senior_mode': {
+        const on = !/^(off|false|0|no|wył|wyl|nie)/i.test(String(value ?? 'on').trim())
+        setSenior(on)
+        if (on && screenRef.current === 'start') {
+          // Tak samo jak przycisk na stronie głównej: tryb seniora prowadzi do quizu
+          goTo('quiz')
+          await waitForVoiceControls('quiz')
+          const question = await callVoiceControl('quiz', 'get_state')
+          return `Senior mode is on: bigger text and simpler view, and the quiz is open. Speak slowly and clearly, use short sentences. ${question ?? ''}`
+        }
+        return on
+          ? 'Senior mode is on: bigger text and a simpler view. Speak slowly and clearly, use short sentences.'
+          : 'Senior mode is off. The normal view is back.'
+      }
       case 'form_submit':
         return (await callVoiceControl('form', 'submit')) ?? notOpen('form')
       case 'get_state': {
@@ -148,7 +152,7 @@ function AppContent() {
         return describeAppContext(s, sessionRef.current, voicePrefsRef.current)
       }
       default:
-        return `Unknown action "${action}". Allowed: go_home, open_form, open_quiz, open_results, next_event, show_event, plan_b, plan_a, quiz_answer, quiz_back, quiz_location, form_submit, set_language, set_theme, high_contrast, font_size, scroll_down, scroll_up, scroll_top, scroll_bottom, get_state.`
+        return `Unknown action "${action}". Allowed: go_home, open_form, open_quiz, open_results, next_event, show_event, plan_b, plan_a, quiz_answer, quiz_back, quiz_location, form_submit, set_language, set_theme, high_contrast, font_size, senior_mode, scroll_down, scroll_up, scroll_top, scroll_bottom, scroll_auto, scroll_stop, export_jpg, export_pdf, end_conversation, get_state.`
     }
   }
 
@@ -176,16 +180,15 @@ function AppContent() {
   return (
     <div data-bg-step={bgStep} className="app-bg-shell min-h-screen bg-bg text-ink">
       <AccessibilityBar />
-      {/* Asystent głosowy dostępny na każdym ekranie */}
-      {!isSenior && (
-        <VoiceAssistant
-          onStart={handleVoiceStart}
-          getAppContext={getAppContext}
-          onSetPreferences={handleVoiceSetPreferences}
-          onSubmit={handleVoiceSubmit}
-          onAppAction={handleAppAction}
-        />
-      )}
+      {/* Asystent głosowy dostępny na każdym ekranie – także w trybie seniora,
+          bo agent sam może ten tryb włączyć (ukrycie przerwałoby rozmowę). */}
+      <VoiceAssistant
+        onStart={handleVoiceStart}
+        getAppContext={getAppContext}
+        onSetPreferences={handleVoiceSetPreferences}
+        onSubmit={handleVoiceSubmit}
+        onAppAction={handleAppAction}
+      />
 
       {/* Tryb seniora: kółko w miejscu każdego kliknięcia */}
       <SeniorClickMarker />

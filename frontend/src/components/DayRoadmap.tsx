@@ -200,6 +200,17 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
       return describeEvent(n - 1)
     },
     get_state: () => describeEvent(currentIndex),
+    // Eksport tak samo jak przyciski "JPG" / "PDF" – plik trafia do pobranych
+    export_jpg: async () => {
+      if (isExporting) return 'An export is already in progress.'
+      await handleExportJpg()
+      return 'The plan was saved as a JPG image (propozycja-gdansk.jpg) in the browser downloads.'
+    },
+    export_pdf: async () => {
+      if (isExporting) return 'An export is already in progress.'
+      await handleExportPdf()
+      return 'The plan was saved as a PDF (propozycja-gdansk.pdf) in the browser downloads.'
+    },
   })
 
   const getExportBgColor = () => {
