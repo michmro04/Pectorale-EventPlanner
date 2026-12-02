@@ -75,6 +75,7 @@ const TEXTS = {
   },
 }
 
+
 // Wszystkie tagi, które może dać dane pytanie
 function questionTags(question: QuizQuestion): string[] {
   const result: string[] = []
