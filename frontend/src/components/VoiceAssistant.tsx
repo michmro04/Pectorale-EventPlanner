@@ -29,6 +29,10 @@ interface VoiceAssistantProps {
   onSubmit?: () => string | Promise<string>
   /** Wywoływane przy starcie nowej rozmowy (np. reset zebranych preferencji). */
   onStart?: () => void
+  /** Opis aktualnego ekranu/planu – trafia do agenta jako {{app_context}}. */
+  getAppContext?: () => string
+  /** Sterowanie aplikacją: nawigacja, quiz, formularz, wyniki. Zwraca tekst dla agenta. */
+  onAppAction?: (action: string, value?: string) => Promise<string>
 }
 
 // Język przekazywany agentowi jako {{lang}} w system prompcie
@@ -40,7 +44,7 @@ const LABELS: Record<Lang, { start: string; stop: string; connecting: string; sp
   uk: { start: 'Налаштувати голосом', stop: 'Завершити розмову', connecting: 'Зʼєднання…', speaking: 'Асистент говорить…', listening: 'Слухаю…', micError: 'Немає доступу до мікрофона.' },
 }
 
-function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart }: VoiceAssistantProps) {
+function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart, getAppContext, onAppAction }: VoiceAssistantProps) {
   const { lang } = useLanguage()
   const labels = LABELS[lang]
   const [error, setError] = useState<string | null>(null)
@@ -87,6 +91,20 @@ function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart }: VoiceAssis
     handleSet('set_preference', params)
   )
 
+  useConversationClientTool('app_action', async (params: { action?: string; value?: unknown }) => {
+    console.log('[voice] app_action', JSON.stringify(params))
+    const action = String(params?.action ?? '').trim()
+    if (!action) return 'ERROR: action is required.'
+    const value = params?.value === undefined || params.value === null ? undefined : String(params.value)
+    try {
+      const reply = onAppAction ? await onAppAction(action, value) : 'ok'
+      console.log('[voice] app_action ->', reply)
+      return reply
+    } catch (err) {
+      return `ERROR: ${err instanceof Error ? err.message : String(err)}`
+    }
+  })
+
   useConversationClientTool('submit_preferences', async () => {
     console.log('[voice] submit_preferences')
     return onSubmit ? await onSubmit() : 'submitted'
@@ -109,7 +127,7 @@ function VoiceAssistantInner({ onSetPreferences, onSubmit, onStart }: VoiceAssis
       onStart?.()
       conversation.startSession({
         signedUrl: body.signed_url,
-        dynamicVariables: { lang: LANG_NAMES[lang] },
+        dynamicVariables: { lang: LANG_NAMES[lang], app_context: getAppContext?.() ?? '' },
       })
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))

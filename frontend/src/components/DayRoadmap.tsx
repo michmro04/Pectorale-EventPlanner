@@ -21,6 +21,7 @@ import {
 import { fetchRouteForEvent } from '../utils/apiClient'
 import { buildArrivalTime, buildDepartureTime, parseEventHour } from '../utils/eventTime'
 import { RouteLegs } from './RouteLegs'
+import { useVoiceControls } from '../utils/voiceBridge'
 import { EditAnswersPanel } from './EditAnswersPanel'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -176,6 +177,30 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
     setShowFullDesc(false)
     setCurrentIndex((prev) => (prev + 1) % events.length)
   }
+
+  // Sterowanie głosowe: "Inna propozycja" i opis tego, co jest na ekranie
+  const describeEvent = (index: number) => {
+    const e = events[index]
+    if (!e) return 'No events on screen.'
+    return `Now showing proposal ${index + 1} of ${events.length}: "${e.Title}", ${e.Hour || 'time unknown'}, ${e.Address || 'address unknown'}, price: ${e.Offers || 'unknown'}.`
+  }
+  useVoiceControls('results', {
+    next_event: () => {
+      if (events.length <= 1) return 'There is only one proposal, nothing to switch to.'
+      const next = (currentIndex + 1) % events.length
+      setShowFullDesc(false)
+      setCurrentIndex(next)
+      return describeEvent(next)
+    },
+    show_event: (value) => {
+      const n = Number(value)
+      if (!Number.isInteger(n) || n < 1 || n > events.length) return `Give a number from 1 to ${events.length}.`
+      setShowFullDesc(false)
+      setCurrentIndex(n - 1)
+      return describeEvent(n - 1)
+    },
+    get_state: () => describeEvent(currentIndex),
+  })
 
   const getExportBgColor = () => {
     const cssBg = getComputedStyle(document.documentElement)

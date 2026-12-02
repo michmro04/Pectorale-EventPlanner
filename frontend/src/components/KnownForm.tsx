@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowLeft, Calendar, Check, Clock, Coins, Loader2 } from 'lucide-react'
 import { AddressPicker, type UserLocation } from './AddressPicker'
-import { postJsonToBackend } from '../utils/apiClient'
+import { geocodeAddress, postJsonToBackend } from '../utils/apiClient'
+import { useVoiceControls } from '../utils/voiceBridge'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
 import { HanseaticCompassIcon, NeptuneTridentIcon } from './GdanskMotifs'
@@ -93,6 +94,42 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
   const [formError, setFormError] = useState<string | null>(null)
   const [locationError, setLocationError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
+
+  // Sterowanie głosowe: agent wypełnia formularz na żywo i może go wysłać
+  const formRef = useRef<HTMLFormElement>(null)
+  const voiceAddressRef = useRef('')
+  useVoiceControls('form', {
+    apply: async (value) => {
+      let p: Record<string, unknown> = {}
+      try {
+        p = JSON.parse(value ?? '{}')
+      } catch {
+        return 'Invalid data.'
+      }
+      if (p.day === 'dzis' || p.day === 'jutro') setDay(p.day)
+      if (typeof p.start_time === 'string') setStartTime(p.start_time)
+      if (typeof p.end_time === 'string') setEndTime(p.end_time)
+      if (p.budget_pln !== undefined) setBudgetPln(Math.min(200, Math.max(0, Number(p.budget_pln) || 0)))
+      if (typeof p.transport === 'string' && TRANSPORT_OPTIONS.some((t) => t.id === p.transport)) setTransport(p.transport)
+      if (p.environment === 'any' || p.environment === 'indoor' || p.environment === 'outdoor') setEnvironment(p.environment)
+      const ids = (v: unknown, allowed: { id: string }[]) =>
+        String(v).split(',').map((s) => s.trim()).filter((s) => allowed.some((o) => o.id === s))
+      if (p.interests) setSelectedInterests(ids(p.interests, INTEREST_OPTIONS))
+      if (p.extras) setSelectedExtras(ids(p.extras, EXTRA_NEEDS))
+      if (typeof p.keyword === 'string') setKeyword(p.keyword)
+      if (typeof p.address === 'string' && p.address !== voiceAddressRef.current) {
+        voiceAddressRef.current = p.address
+        setLocationError(null)
+        setLocation(await geocodeAddress(p.address))
+      }
+      setFormError(null)
+      return 'The form on screen was updated.'
+    },
+    submit: () => {
+      formRef.current?.requestSubmit()
+      return 'The form was submitted; the results screen opens when events are found.'
+    },
+  })
 
   const toggleItem = (list: string[], value: string, setter: (next: string[]) => void) => {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value])
@@ -192,7 +229,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         <p className="mt-2 text-base text-muted">{t.knownSubheading}</p>
       </div>
       
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-5">
         <section className="gdansk-panel rounded-2xl p-5 sm:p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
             <Calendar className="h-5 w-5 text-accent" />
