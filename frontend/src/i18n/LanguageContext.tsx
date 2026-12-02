@@ -28,6 +28,10 @@ const TRANSLATIONS = {
     knownDesc: 'Podaj czas, punkt startu, budżet i zainteresowania — od razu dostaniesz konkretny plan.',
     quizTitle: 'Nie wiem, co chcę robić',
     quizDesc: 'Odpowiedz na kilka szybkich pytań w formie kafelków, a my dobierzemy plan pod Twój nastrój.',
+    seniorTitle: 'Tryb prosty dla seniora',
+    seniorDesc: 'Duże przyciski, tylko kilka prostych pytań. Kliknij tutaj.',
+    seniorExit: 'Wyjdź z trybu prostego',
+    seniorNext: 'Pokaż inne wydarzenie',
 
     // AddressPicker
     addressLabel: 'Skąd ruszasz? (wpisz adres/przystanek, kliknij na mapie lub użyj GPS)',
@@ -138,6 +142,10 @@ const TRANSLATIONS = {
     knownDesc: 'Вкажи час, точку старту, бюджет та інтереси — одразу отримаєш конкретну пропозицію.',
     quizTitle: 'Не знаю, що хочу робити',
     quizDesc: 'Дай відповідь на кілька швидких запитань, і ми підберемо подію під твій настрій.',
+    seniorTitle: 'Простий режим для старших людей',
+    seniorDesc: 'Великі кнопки, лише кілька простих запитань. Натисніть тут.',
+    seniorExit: 'Вийти з простого режиму',
+    seniorNext: 'Показати іншу подію',
 
     // AddressPicker
     addressLabel: 'Звідки вирушаєш? (введи адресу/зупинку, натисни на мапі або використай GPS)',
@@ -248,6 +256,10 @@ const TRANSLATIONS = {
     knownDesc: 'Enter your timeframe, starting point, budget, and interests to get a concrete plan right away.',
     quizTitle: "I don't know what to do",
     quizDesc: 'Answer a few quick tile questions and we will match an event to your mood.',
+    seniorTitle: 'Simple mode for seniors',
+    seniorDesc: 'Big buttons, just a few simple questions. Click here.',
+    seniorExit: 'Leave simple mode',
+    seniorNext: 'Show another event',
 
     // AddressPicker
     addressLabel: 'Where are you starting from? (type an address/stop, click the map, or use GPS)',

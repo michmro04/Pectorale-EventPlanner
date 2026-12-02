@@ -10,6 +10,7 @@ import { AddressPicker, type UserLocation } from './AddressPicker'
 import { postJsonToBackend } from '../utils/apiClient'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useSenior } from '../i18n/SeniorContext'
 import { NeptuneTridentIcon } from './GdanskMotifs'
 
 export type { UserLocation }
@@ -24,8 +25,10 @@ interface DiscoveryQuizProps {
   onComplete: (sessionData: PlanSessionData) => void
 }
 
-function getVisibleQuestions(answers: Record<number, AnswerRecord>): QuizQuestion[] {
+function getVisibleQuestions(answers: Record<number, AnswerRecord>, isSenior: boolean): QuizQuestion[] {
   return QUIZ_QUESTIONS.filter((q) => {
+    // Senior: pytanie o wiek pomijamy (id 1), tag wiek_60_plus dodajemy sami
+    if (isSenior && q.id === 1) return false
     if (!q.condition) return true
     return answers[q.condition.questionId]?.choice === q.condition.choice
   })
@@ -44,6 +47,7 @@ function pruneAnswers(raw: Record<number, AnswerRecord>): Record<number, AnswerR
 
 export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps) {
   const { lang, t } = useLanguage()
+  const { isSenior } = useSenior()
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<number, AnswerRecord>>({})
   const [location, setLocation] = useState<UserLocation>({ address: '', lat: null, lng: null })
@@ -51,7 +55,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
   const [isSending, setIsSending] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
 
-  const visibleQuestions = getVisibleQuestions(answers)
+  const visibleQuestions = getVisibleQuestions(answers, isSenior)
   const currentQuestion = visibleQuestions[step]
   const totalSteps = visibleQuestions.length
 
@@ -69,7 +73,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
     })
     setAnswers(updatedAnswers)
 
-    const nextVisible = getVisibleQuestions(updatedAnswers)
+    const nextVisible = getVisibleQuestions(updatedAnswers, isSenior)
     const currentIndex = nextVisible.findIndex((q) => q.id === currentQuestion.id)
 
     if (currentIndex < nextVisible.length - 1) {
@@ -80,6 +84,9 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
     const tags = nextVisible
       .map((q) => updatedAnswers[q.id]?.tag)
       .filter((tag): tag is string => Boolean(tag))
+    if (isSenior) {
+      tags.push('wiek_60_plus')
+    }
 
     const payload = {
       mode: 'quiz',

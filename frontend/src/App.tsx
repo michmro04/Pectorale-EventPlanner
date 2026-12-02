@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
-import { LanguageProvider } from './i18n/LanguageContext'
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
+import { SeniorProvider, useSenior } from './i18n/SeniorContext'
+import { SeniorClickMarker } from './components/SeniorClickMarker'
 import { AccessibilityBar } from './components/AccessibilityBar'
 import { StartChoice } from './components/StartChoice'
 import { KnownForm } from './components/KnownForm'
@@ -14,6 +16,8 @@ type Screen = 'start' | 'known' | 'quiz' | 'result'
 function AppContent() {
   const [screen, setScreen] = useState<Screen>('start')
   const [session, setSession] = useState<PlanSessionData | null>(null)
+  const { t } = useLanguage()
+  const { isSenior, setSenior } = useSenior()
 
   // Preferencje zebrane głosowo (ref, żeby narzędzia agenta zawsze widziały aktualny stan)
   const voicePrefsRef = useRef<VoicePreferences>({})
@@ -43,15 +47,43 @@ function AppContent() {
     <div data-bg-step={bgStep} className="app-bg-shell min-h-screen bg-bg text-ink">
       <AccessibilityBar />
       {/* Asystent głosowy dostępny na każdym ekranie */}
-      <VoiceAssistant
-        onStart={() => {
-          voicePrefsRef.current = {}
-        }}
-        onSetPreferences={handleVoiceSetPreferences}
-        onSubmit={handleVoiceSubmit}
-      />
+      {!isSenior && (
+        <VoiceAssistant
+          onStart={() => {
+            voicePrefsRef.current = {}
+          }}
+          onSetPreferences={handleVoiceSetPreferences}
+          onSubmit={handleVoiceSubmit}
+        />
+      )}
 
-      {screen === 'start' && <StartChoice onSelect={(mode) => setScreen(mode)} />}
+      {/* Tryb seniora: kółko w miejscu każdego kliknięcia */}
+      <SeniorClickMarker />
+
+      {isSenior && screen !== 'start' && (
+        <div className="mx-auto max-w-4xl px-4 pt-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setSenior(false)}
+            className="btn-gdansk-secondary w-full px-5 py-3 text-base"
+          >
+            {t.seniorExit}
+          </button>
+        </div>
+      )}
+
+      {screen === 'start' && (
+        <StartChoice
+          onSelect={(mode) => {
+            setSenior(false)
+            setScreen(mode)
+          }}
+          onSenior={() => {
+            setSenior(true)
+            setScreen('quiz')
+          }}
+        />
+      )}
 
       {screen === 'known' && (
         <KnownForm
@@ -84,7 +116,9 @@ function AppContent() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <SeniorProvider>
+        <AppContent />
+      </SeniorProvider>
     </LanguageProvider>
   )
 }
