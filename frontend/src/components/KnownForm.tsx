@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ArrowLeft, Calendar, Check, Clock, Coins, Compass, Loader2, Sparkles } from 'lucide-react'
+import { ArrowLeft, Calendar, Check, Clock, Coins, Loader2 } from 'lucide-react'
 import { AddressPicker, type UserLocation } from './AddressPicker'
 import { postJsonToBackend } from '../utils/apiClient'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
+import { HanseaticCompassIcon, NeptuneTridentIcon } from './GdanskMotifs'
 
 interface KnownFormProps {
   onBackToStart: () => void
@@ -169,28 +170,31 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-8">
-      <button
-        type="button"
-        onClick={onBackToStart}
-        className="mb-6 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        {t.backToPath}
-      </button>
+    <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-6">
+      <div className="gdansk-panel mb-6 rounded-2xl p-6 sm:p-8">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={onBackToStart}
+            className="btn-gdansk-secondary px-4 py-2 text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 text-accent" />
+            {t.backToPath}
+          </button>
 
-      <div className="mb-8">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3.5 py-1 text-xs font-bold text-accent">
-          <Compass className="h-3.5 w-3.5" />
-          {t.knownBadge}
-        </span>
-        <h1 className="mt-2 text-2xl font-bold sm:text-4xl">{t.knownHeading}</h1>
-        <p className="mt-1 text-muted">{t.knownSubheading}</p>
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--theme-gold)] bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-accent sm:text-sm">
+            <HanseaticCompassIcon className="h-4 w-4" />
+            {t.knownBadge}
+          </span>
+        </div>
+
+        <h1 className="text-2xl font-extrabold sm:text-4xl">{t.knownHeading}</h1>
+        <p className="mt-2 text-base text-muted">{t.knownSubheading}</p>
       </div>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-        <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
+      
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <section className="gdansk-panel rounded-2xl p-5 sm:p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
             <Calendar className="h-5 w-5 text-accent" />
             {t.secTimeTitle}
           </h2>
@@ -211,7 +215,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                     onClick={() => setDay(d.id)}
                     className={`cursor-pointer rounded-xl border-2 py-2.5 text-sm font-bold transition ${
                       day === d.id
-                        ? 'border-accent bg-accent text-white'
+                        ? 'border-[var(--theme-gold)] bg-accent text-white'
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
@@ -264,8 +268,8 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           }}
         />
 
-        <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
+        <section className="gdansk-panel rounded-2xl p-5 sm:p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
             <Coins className="h-5 w-5 text-accent" />
             {t.secBudgetTitle}
           </h2>
@@ -276,7 +280,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                 <label htmlFor="budget-range" className="text-xs font-semibold text-muted">
                   {t.maxBudgetLabel}
                 </label>
-                <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-sm font-bold text-accent">
+                <span className="rounded-lg border border-[var(--theme-gold)] bg-accent-soft px-2.5 py-1 text-sm font-bold text-accent">
                   {budgetPln === 0
                     ? t.freeOnly
                     : t.upToPln.replace('{amount}', String(budgetPln))}
@@ -291,7 +295,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                 step={10}
                 value={budgetPln}
                 onChange={(e) => setBudgetPln(Number(e.target.value))}
-                className="w-full cursor-pointer accent-teal-700"
+                className="w-full cursor-pointer accent-[var(--theme-accent)]"
               />
 
               <div className="mt-2 flex flex-wrap gap-2">
@@ -300,9 +304,9 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                     key={preset}
                     type="button"
                     onClick={() => setBudgetPln(preset)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
                       budgetPln === preset
-                        ? 'border-accent bg-accent text-white'
+                        ? 'border-[var(--theme-gold)] bg-accent text-white'
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
@@ -324,11 +328,12 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                       onClick={() => setTransport(tr.id)}
                       className={`cursor-pointer rounded-xl border-2 px-3 py-2.5 text-left text-xs font-bold transition sm:text-sm ${
                         active
-                          ? 'border-accent bg-accent-soft/60 text-accent'
+                          ? 'border-accent bg-accent-soft text-accent'
                           : 'border-border bg-bg text-ink hover:border-accent'
                       }`}
                     >
-                    {lang === 'uk' ? tr.labelUk : lang === 'en' ? tr.labelEn : tr.label}                    </button>
+                      {lang === 'uk' ? tr.labelUk : lang === 'en' ? tr.labelEn : tr.label}
+                    </button>
                   )
                 })}
               </div>
@@ -336,9 +341,9 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
           </div>
         </section>
 
-        <section className="rounded-2xl border-2 border-border bg-surface p-5 sm:p-6">
-          <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
-            <Sparkles className="h-5 w-5 text-accent" />
+        <section className="gdansk-panel rounded-2xl p-5 sm:p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold">
+            <NeptuneTridentIcon className="h-5 w-5 text-accent" />
             {t.secInterestsTitle}
           </h2>
 
@@ -350,13 +355,13 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                   key={item.id}
                   type="button"
                   onClick={() => toggleItem(selectedInterests, item.id, setSelectedInterests)}
-                  className={`flex cursor-pointer items-center justify-between rounded-xl border-2 px-4 py-3 text-left text-sm font-bold transition ${
+                  className={`flex cursor-pointer items-center justify-between rounded-xl border-2 px-3.5 py-2.5 text-left text-xs font-bold transition sm:text-sm ${
                     selected
-                      ? 'border-accent bg-accent-soft/60 text-accent'
+                      ? 'border-accent bg-accent-soft text-accent'
                       : 'border-border bg-bg text-ink hover:border-accent'
                   }`}
                 >
-                  <span>{lang === 'uk' ? item.labelUk : item.label}</span>
+                  <span>{lang === 'uk' ? item.labelUk : lang === 'en' ? item.labelEn : item.label}</span>
                   {selected && <Check className="h-4 w-4 shrink-0" />}
                 </button>
               )
@@ -377,9 +382,9 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                   key={env.id}
                   type="button"
                   onClick={() => setEnvironment(env.id)}
-                  className={`cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                  className={`cursor-pointer rounded-lg border px-4 py-1.5 text-xs font-bold transition ${
                     environment === env.id
-                      ? 'border-accent bg-accent text-white'
+                      ? 'border-[var(--theme-gold)] bg-accent text-white'
                       : 'border-border bg-bg text-ink hover:border-accent'
                   }`}
                 >
@@ -399,13 +404,13 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
                     key={extra.id}
                     type="button"
                     onClick={() => toggleItem(selectedExtras, extra.id, setSelectedExtras)}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                    className={`cursor-pointer rounded-lg border px-3.5 py-1.5 text-xs font-bold transition ${
                       active
-                        ? 'border-accent bg-accent text-white'
+                        ? 'border-[var(--theme-gold)] bg-accent text-white'
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
-                    {lang === 'uk' ? extra.labelUk : extra.label}
+                    {lang === 'uk' ? extra.labelUk : lang === 'en' ? extra.labelEn : extra.label}
                   </button>
                 )
               })}
@@ -428,7 +433,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         </section>
 
         {formError && (
-          <div className="rounded-2xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm font-medium text-red-600 dark:text-red-300">
+          <div className="gdansk-panel rounded-2xl border-red-600 p-4 text-sm font-semibold text-red-700 dark:text-red-300">
             {formError}
           </div>
         )}
@@ -436,7 +441,7 @@ export function KnownForm({ onBackToStart, onComplete }: KnownFormProps) {
         <button
           type="submit"
           disabled={isSending}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-accent py-4 text-base font-bold text-white shadow-md transition hover:opacity-95 disabled:opacity-50 sm:text-lg"
+          className="btn-gdansk-primary w-full py-4 text-base sm:text-lg"
         >
           {isSending && <Loader2 className="h-5 w-5 animate-spin" />}
           {isSending ? t.submittingBtn : t.submitBtn}

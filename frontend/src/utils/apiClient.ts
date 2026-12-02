@@ -77,6 +77,7 @@ interface BackendRouteLeg {
   line?: string | null
   headsign?: string | null
   route_color?: string | null
+  geometry?: number[][]
 }
 
 interface BackendRouteOption {
@@ -87,6 +88,7 @@ interface BackendRouteOption {
   transfers?: number | null
   walk_min?: number | null
   legs?: BackendRouteLeg[]
+  geometry?: number[][]
 }
 
 interface BackendRoutesResponse {
@@ -98,6 +100,18 @@ interface BackendRoutesResponse {
 function toHourMinute(isoTime: string | null | undefined): string | undefined {
   if (!isoTime || isoTime.length < 16) return undefined
   return isoTime.slice(11, 16)
+}
+
+// Backend zwraca punkty jako [[lat, lng], ...] – sprawdzamy je i kopiujemy do naszego typu
+function toLatLngList(points: number[][] | undefined): [number, number][] {
+  const result: [number, number][] = []
+  if (!points) return result
+  for (const point of points) {
+    if (point.length >= 2) {
+      result.push([point[0], point[1]])
+    }
+  }
+  return result
 }
 
 export async function fetchRouteForEvent(
@@ -157,6 +171,7 @@ export async function fetchRouteForEvent(
       line: leg.line ?? null,
       headsign: leg.headsign ?? null,
       routeColor: leg.route_color ?? null,
+      geometry: toLatLngList(leg.geometry),
     }))
 
     return {
@@ -169,6 +184,7 @@ export async function fetchRouteForEvent(
       transfers: route.transfers ?? undefined,
       walkMin: route.walk_min ?? undefined,
       legs,
+      geometry: toLatLngList(route.geometry),
     }
   } catch {
     return { status: 'unavailable', reason: 'brak połączenia z backendem' }

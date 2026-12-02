@@ -37,9 +37,10 @@ function AppContent() {
       return `Search failed: ${err instanceof Error ? err.message : String(err)}. Tell the user and offer to try again.`
     }
   }
+  const bgStep = screen === 'start' ? '1' : screen === 'result' ? '3' : '2'
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div data-bg-step={bgStep} className="app-bg-shell min-h-screen bg-bg text-ink">
       <AccessibilityBar />
       {/* Asystent głosowy dostępny na każdym ekranie */}
       <VoiceAssistant
