@@ -3,32 +3,39 @@ import { toJpeg } from 'html-to-image'
 import { jsPDF } from 'jspdf'
 import {
   ArrowLeft,
+  Bike,
+  Bus,
+  Car,
   ChevronDown,
   ChevronUp,
   Clock,
   Download,
   FileText,
+  Footprints,
   Loader2,
   MapPin,
   Navigation,
-  RefreshCw,
   Tag,
   Ticket,
 } from 'lucide-react'
 import { fetchRouteForEvent } from '../utils/apiClient'
+import { buildArrivalTime, parseEventHour } from '../utils/eventTime'
+import { RouteLegs } from './RouteLegs'
+import { EditAnswersPanel } from './EditAnswersPanel'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
 import { GdanskCraneIcon, NeptuneTridentIcon } from './GdanskMotifs'
+import { RouteMap } from './RouteMap'
 
 interface DayRoadmapProps {
   session: PlanSessionData
-  onSessionChange?: (next: PlanSessionData) => void
+  onSessionChange: (next: PlanSessionData) => void
   onReset: () => void
 }
 
 const TAG_LABELS_UK: Record<string, string> = {
-  wiek_ponizej_60: 'до 60 років',
-  wiek_40_plus: '40+',
+  wiek_ponizej_26: 'до 26 років',
+  wiek_26_60: '26–59 років',
   wiek_60_plus: '60+',
   kobieta: 'для жінок',
   mezczyzna: 'для чоловіків',
@@ -51,8 +58,8 @@ const TAG_LABELS_UK: Record<string, string> = {
   uczestnik: 'учасник',
   darmowe: 'безкоштовно',
   platne: 'платно',
-  tanie: 'до 30 зл',
-  drogie: 'від 50 зл',
+  tanie: 'до 50 зл',
+  drogie: 'понад 50 зл',
   solo: 'соло',
   grupa: 'компанією',
   z_dziecmi: 'з дітьми',
@@ -65,8 +72,8 @@ const TAG_LABELS_UK: Record<string, string> = {
 }
 
 const TAG_LABELS_EN: Record<string, string> = {
-  wiek_ponizej_60: 'under 60',
-  wiek_40_plus: '40+',
+  wiek_ponizej_26: 'under 26',
+  wiek_26_60: '26–59',
   wiek_60_plus: '60+',
   kobieta: 'for women',
   mezczyzna: 'for men',
@@ -89,8 +96,8 @@ const TAG_LABELS_EN: Record<string, string> = {
   uczestnik: 'interactive',
   darmowe: 'free',
   platne: 'paid',
-  tanie: 'up to 30 PLN',
-  drogie: '50+ PLN',
+  tanie: 'up to 50 PLN',
+  drogie: 'over 50 PLN',
   solo: 'solo',
   grupa: 'group',
   z_dziecmi: 'kid-friendly',
@@ -102,9 +109,17 @@ const TAG_LABELS_EN: Record<string, string> = {
   jezyk_obcy: 'EN / UA',
 }
 
-export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
+// Przełącznik środka transportu na ekranie wyniku (etykiety z tłumaczeń: t[tag])
+const TRANSPORT_OPTIONS = [
+  { tag: 'transport_komunikacja', icon: Bus },
+  { tag: 'transport_pieszo', icon: Footprints },
+  { tag: 'transport_rower', icon: Bike },
+  { tag: 'transport_auto', icon: Car },
+] as const
+
+export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProps) {
   const { lang, t } = useLanguage()
-  const { events, startLocation, transportTag } = session
+  const { events, startLocation } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
 
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -112,7 +127,20 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   const [editingTime, setEditingTime] = useState(false)
   const [startTimeInput, setStartTimeInput] = useState(session.startTime || '12:00')
   const [routeInfo, setRouteInfo] = useState<RouteInfo>({ status: 'loading' })
+  // Środek transportu: startowo z ankiety/formularza, użytkownik może go zmienić na ekranie wyniku
+  const [transportTag, setTransportTag] = useState<string>(session.transportTag || 'transport_komunikacja')
   const [isExporting, setIsExporting] = useState(false)
+
+  // Po edycji wyborów lub Planie B środek transportu bierzemy z nowej sesji
+  useEffect(() => {
+    setTransportTag(session.transportTag || 'transport_komunikacja')
+  }, [session])
+
+  // Nowe propozycje po edycji wyborów -> zaczynamy od pierwszej
+  useEffect(() => {
+    setCurrentIndex(0)
+    setShowFullDesc(false)
+  }, [events])
 
   const currentEvent = events[currentIndex]
 
@@ -122,11 +150,15 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
     const controller = new AbortController()
     setRouteInfo({ status: 'loading' })
 
+    // Znana godzina wydarzenia -> połączenie, które dowiezie 10 min przed startem
+    const arriveAt = buildArrivalTime(parseEventHour(currentEvent.Hour), session.dayTag)
+
     fetchRouteForEvent(
       startLocation,
       currentEvent.Coordinates,
       transportTag,
-      controller.signal
+      controller.signal,
+      arriveAt
     ).then((info) => {
       if (!controller.signal.aborted) {
         setRouteInfo(info)
@@ -134,7 +166,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
     })
 
     return () => controller.abort()
-  }, [currentIndex, currentEvent, startLocation, transportTag])
+  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag])
 
   const handleSwapEvent = () => {
     if (events.length <= 1) return
@@ -216,7 +248,7 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-6">
+    <div className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6">
       {/* Górny pasek akcji */}
       <div className="gdansk-panel mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
         <button
@@ -250,6 +282,17 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
         </div>
       </div>
 
+      <EditAnswersPanel
+        session={session}
+        onSessionChange={onSessionChange}
+        currentNumber={currentIndex + 1}
+        total={events.length}
+        onShowNext={handleSwapEvent}
+        transportTag={transportTag}
+      />
+
+      {/* Plan po lewej, mapa po prawej (na telefonie mapa pod planem) */}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
       {/* Obszar planu */}
       <div ref={roadmapRef} className="rounded-3xl p-1 sm:p-2">
         <div className="gdansk-panel mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6 sm:p-7">
@@ -306,9 +349,11 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
           <div className="relative z-10 flex w-full flex-col items-center">
             {/* Punkt startowy i status trasy */}
             <div className="my-2 flex flex-col items-center">
-              <div className="gdansk-pill flex flex-wrap items-center justify-center gap-2.5 rounded-xl px-5 py-2.5 text-sm font-bold sm:text-base">
+              <div className="gdansk-pill flex max-w-full flex-wrap items-center justify-center gap-2.5 rounded-xl px-5 py-2.5 text-center text-sm font-bold sm:text-base">
                 <span className="rounded-md bg-accent px-2.5 py-0.5 text-white">
-                  {startTimeInput}
+                  {routeInfo.status === 'ready' && routeInfo.departureTime
+                    ? routeInfo.departureTime
+                    : startTimeInput}
                 </span>
                 <MapPin className="h-4 w-4 shrink-0 text-accent" />
                 <span>
@@ -316,7 +361,35 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                 </span>
               </div>
 
-              <div className="gdansk-pill mt-3 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-accent sm:text-sm">
+              {/* Wybór środka transportu */}
+              <div
+                role="group"
+                aria-label={t.transportLabel}
+                className="gdansk-pill mt-3 inline-flex max-w-full flex-wrap justify-center gap-1 rounded-xl p-1"
+              >
+                {TRANSPORT_OPTIONS.map((option) => {
+                  const active = option.tag === transportTag
+                  const Icon = option.icon
+                  const label = t[option.tag]
+                  return (
+                    <button
+                      key={option.tag}
+                      type="button"
+                      aria-label={label}
+                      aria-pressed={active}
+                      onClick={() => setTransportTag(option.tag)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+                        active ? 'bg-accent text-white' : 'text-ink hover:bg-accent-soft'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span className="hidden sm:inline">{label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="gdansk-pill mt-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-xs font-bold text-accent sm:text-sm">
                 {routeInfo.status === 'loading' ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -337,6 +410,13 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                             lang === 'uk' ? 'uk-UA' : lang === 'en' ? 'en-US' : 'pl-PL'
                           )} km)`
                         : ''}
+                      {typeof routeInfo.transfers === 'number' &&
+                      transportTag === 'transport_komunikacja'
+                        ? ` • ${lang === 'uk' ? 'пересадки' : lang === 'en' ? 'transfers' : 'przesiadki'}: ${routeInfo.transfers}`
+                        : ''}
+                      {routeInfo.arrivalTime
+                        ? ` → ${lang === 'uk' ? 'на місці о' : lang === 'en' ? 'arrive at' : 'na miejscu'} ${routeInfo.arrivalTime}`
+                        : ''}
                       {routeInfo.summary ? ` • ${t.routeReady}` : ''}
                     </span>
                   </>
@@ -351,11 +431,26 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                   <>
                     <NeptuneTridentIcon className="h-4 w-4" />
                     <span>
-                      {transportLabel} • {t.routePending}
+                      {transportLabel} •{' '}
+                      {lang === 'uk'
+                        ? 'не вдалося прокласти маршрут'
+                        : lang === 'en'
+                          ? 'could not plan the route'
+                          : 'nie udało się wyznaczyć trasy'}
+                      {routeInfo.reason ? ` (${routeInfo.reason})` : ''}
                     </span>
                   </>
                 )}
               </div>
+
+              {/* Przystanki / odcinki trasy */}
+              {routeInfo.status === 'ready' && routeInfo.legs && routeInfo.legs.length > 0 && (
+                <RouteLegs
+                  legs={routeInfo.legs}
+                  startLabel={startLocation.address || 'Start'}
+                  endLabel={currentEvent.Address || currentEvent.Title}
+                />
+              )}
             </div>
 
             {/* Główna karta wydarzenia */}
@@ -377,16 +472,6 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
                     {t.matchScore} <strong>{currentEvent.score}</strong>
                   </span>
                 </div>
-
-                <button
-                  type="button"
-                  disabled={events.length <= 1}
-                  onClick={handleSwapEvent}
-                  className="btn-gdansk-primary px-4 py-2 text-xs sm:text-sm"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  {t.swapEvent}
-                </button>
               </div>
 
               <h2 className="mt-4 text-2xl font-extrabold sm:text-3xl">{currentEvent.Title}</h2>
@@ -467,6 +552,18 @@ export function DayRoadmap({ session, onReset }: DayRoadmapProps) {
             </div>
           </div>
         </div>
+      </div>
+
+        <RouteMap
+          start={startLocation}
+          events={events}
+          currentIndex={currentIndex}
+          routeInfo={routeInfo}
+          onSelectEvent={(index) => {
+            setShowFullDesc(false)
+            setCurrentIndex(index)
+          }}
+        />
       </div>
     </div>
   )
