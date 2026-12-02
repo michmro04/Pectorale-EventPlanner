@@ -154,3 +154,26 @@ def get_recommendations(
         request.location.lng,
         request.limit,
     )
+
+
+@app.get("/api/voice/signed-url")
+async def voice_signed_url() -> dict[str, str]:
+    """Signed URL do rozmowy z agentem ElevenLabs (klucz API zostaje na serwerze).
+
+    Samo wygenerowanie URL nie zużywa kredytów - liczy się dopiero rozmowa.
+    URL wygasa po 15 minutach, więc frontend pobiera nowy przy każdej sesji.
+    """
+    api_key = os.getenv("ELEVENLABS_API_KEY")
+    agent_id = os.getenv("ELEVENLABS_AGENT_ID")
+    if not api_key or not agent_id:
+        raise HTTPException(503, "Brak ELEVENLABS_API_KEY lub ELEVENLABS_AGENT_ID w .env")
+
+    async with httpx.AsyncClient(timeout=10) as client:
+        response = await client.get(
+            "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url",
+            params={"agent_id": agent_id},
+            headers={"xi-api-key": api_key},
+        )
+    if response.status_code != 200:
+        raise HTTPException(502, f"ElevenLabs: HTTP {response.status_code} - {response.text[:200]}")
+    return {"signed_url": response.json()["signed_url"]}
