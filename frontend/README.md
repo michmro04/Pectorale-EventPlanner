@@ -9,10 +9,12 @@ Aplikacja jest wdrożona w chmurze i gotowa do użycia bezpośrednio w przegląd
 ---
 
 ## Główne funkcjonalności
-* **Dwie ścieżki planowania:** formularz konkretnych parametrów (*„Wiem, co chcę robić”*) lub adaptacyjny quiz kafelkowy (*„Nie wiem, co chcę robić”*).
-* **Punkt startowy:** wyszukiwarka adresów i przystanków (Photon), wybór punktu na mapie (Leaflet/OSM), GPS lub szybki wybór dzielnicy Gdańska.
-* **Rekomendacje i nawigacja:** ranking wydarzeń na podstawie 39 tagów i odległości, podgląd trasy dojazdu, podmiana propozycji jednym kliknięciem oraz eksport do **JPG / PDF**.
-* **Dostępność i języki:** przełącznik **PL / UA/EN**, regulacja rozmiaru czcionki (`A-` / `A` / `A+`) oraz 4 motywy (jasny, ciemny i dwa tryby wysokiego kontrastu).
+- **Dwie ścieżki planowania:** formularz konkretnych parametrów (*„Wiem, co chcę robić”*) lub adaptacyjny quiz kafelkowy (*„Nie wiem, co chcę robić”*).
+- **Asystent głosowy AI (ElevenLabs):** rozmowa na żywo z agentem, który zbiera preferencje głosem, wypełnia formularz lub quiz na oczach użytkownika, przełącza propozycje, zmienia ustawienia dostępności i eksportuje plan.
+- **Tryb Seniora:** dedykowany przycisk startowy powiększający interfejs, upraszczający widoki, pomijający zbędne pytania i dodający wizualny znacznik kliknięć.
+- **Rekomendacje, Plan B i nawigacja:** ranking wydarzeń na podstawie 39 tagów i odległości, interaktywna mapa trasy z przystankami (MOTIS / Transitous), **Plan B na deszcz** (przełączenie na wydarzenia pod dachem i komunikację miejską), edycja odpowiedzi na żywo oraz eksport do **JPG / PDF**.
+- **Punkt startowy:** wyszukiwarka adresów i przystanków (Photon), kliknięcie na mapie (Leaflet / OpenStreetMap), lokalizacja GPS lub szybki wybór 8 dzielnic Gdańska.
+- **Dostępność, języki i motyw gdański:** przełącznik **PL / UA / EN**, regulacja rozmiaru czcionki (`A-` / `A` / `A+`), 4 motywy (jasny, ciemny oraz dwa tryby wysokiego kontrastu WCAG AAA) i oprawa wizualna inspirowana hanzeatyckim Gdańskiem.
 
 ---
 
@@ -42,14 +44,14 @@ Projekt składa się z backendu i frontendu, dlatego należy uruchomić je równ
    ```
 
 2. Utwórz i aktywuj wirtualne środowisko Pythona:
-   * **Windows (PowerShell):**
+   - **Windows (PowerShell):**
      ```powershell
      python -m venv .venv
      # Jeśli PowerShell zablokuje skrypt, wykonaj najpierw:
      # Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
      .venv\Scripts\Activate.ps1
      ```
-   * **Linux / macOS:**
+   - **Linux / macOS:**
      ```bash
      python3 -m venv .venv
      source .venv/bin/activate
@@ -60,7 +62,14 @@ Projekt składa się z backendu i frontendu, dlatego należy uruchomić je równ
    pip install -r requirements.txt
    ```
 
-4. Uruchom serwer API:
+4. *(Opcjonalnie – dla asystenta głosowego AI)* Skopiuj `.env.example` jako `backend/.env` i uzupełnij klucze ElevenLabs (bez tego pliku wyszukiwanie wydarzeń i tras działa normalnie, nieaktywny będzie jedynie mikrofon):
+   ```env
+   ROUTING_URL=[https://api.transitous.org](https://api.transitous.org)
+   ELEVENLABS_API_KEY=twoj_klucz_api
+   ELEVENLABS_AGENT_ID=agent_3901m8szmjp1ej4rtkaat4bnrxq9
+   ```
+
+5. Uruchom serwer API:
    ```bash
    uvicorn main:app --reload
    ```
@@ -68,7 +77,7 @@ Projekt składa się z backendu i frontendu, dlatego należy uruchomić je równ
 
 ---
 
-### Terminal 2 - Frontend (React + Vite)
+### Terminal 2 – Frontend (React + Vite)
 
 Otwórz **drugi terminal** w głównym katalogu projektu (`Pectorale-EventPlanner`), a następnie:
 
@@ -77,7 +86,7 @@ Otwórz **drugi terminal** w głównym katalogu projektu (`Pectorale-EventPlanne
    cd frontend
    ```
 
-2. Zainstaluj zależności z `package.json`:
+2. Zainstaluj wszystkie zależności z `package.json` (w tym React, Leaflet, Tailwind CSS oraz `@elevenlabs/react`):
    ```bash
    npm install
    ```
@@ -88,7 +97,7 @@ Otwórz **drugi terminal** w głównym katalogu projektu (`Pectorale-EventPlanne
    ```
    Aplikacja otworzy się pod adresem `http://localhost:5173` i automatycznie połączy się z lokalnym backendem działającym w pierwszym terminalu.
 
-   ---
+---
 
    ## Struktura projektu
 ```text
