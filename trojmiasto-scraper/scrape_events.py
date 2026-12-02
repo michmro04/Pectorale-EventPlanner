@@ -617,7 +617,7 @@ def main() -> None:
     with output_path.open("r", encoding="utf-8") as json_file:
         events = json.load(json_file)
 
-    #events = create_tags(events)
+        events = create_tags(events)
         generate_json(events, output_path)
 
     for index, event in enumerate(events, start=1):
