@@ -29,23 +29,6 @@ Aby uruchomić algorytm dobierający miejsce:
 - w tym samym folderze w terminalu uruchamiamy polecenie `uvicorn main:app --reload`
 - Algorytm będzie oczekiwać na zapytania z frontendu
 
-## Struktura projektu
-`text
-Pectorale-EventPlanner/
-├── frontend/                 # React + TypeScript + Vite + Tailwind CSS
-│   └── src/
-│       ├── components/       # AccessibilityBar, AddressPicker, StartChoice, KnownForm, DiscoveryQuiz, DayRoadmap
-│       ├── data/             # quizQuestions.ts (baza pytań PL/UA i dzielnic)
-│       ├── i18n/             # LanguageContext.tsx (tłumaczenia PL/UA)
-│       ├── types/            # plan.ts (typy danych)
-│       └── utils/            # apiClient.ts (komunikacja z API)
-└── backend/                  # Python + FastAPI
-    ├── main.py               # Endpointy (/api/recommendations, /api/routes, /api/geocode, /api/events)
-    ├── models.py             # Modele walidacji Pydantic
-    ├── planning/             # events.json, recommendations.py, distance.py
-    └── routing/              # service.py, motis.py (wyznaczanie tras)`
-
-
 ## Źródła danych
 - https://www.trojmiasto.pl/imprezy/
 - https://pg.edu.pl/wydarzenia
