@@ -10,7 +10,7 @@ interface KnownFormProps {
   onComplete: (sessionData: PlanSessionData) => void
 }
 
-const INTEREST_OPTIONS = [
+export const INTEREST_OPTIONS = [
   { id: 'kultura', label: 'Kultura i wystawy', labelUk: 'Культура та виставки', labelEn: 'Culture & exhibitions', tags: ['spokojnie', 'widz'] },
   { id: 'muzyka', label: 'Koncerty i muzyka', labelUk: 'Концерти та музика', labelEn: 'Concerts & music', tags: ['widz'] },
   { id: 'warsztaty', label: 'Warsztaty i rękodzieło', labelUk: 'Майстер-класи та рукоділля', labelEn: 'Workshops & crafts', tags: ['uczestnik'] },
@@ -19,14 +19,14 @@ const INTEREST_OPTIONS = [
   { id: 'integracja', label: 'Spotkania i gry (ludzie)', labelUk: 'Зустрічі та настільні ігри', labelEn: 'Meetups & board games', tags: ['uczestnik', 'grupa'] },
 ]
 
-const TRANSPORT_OPTIONS = [
+export const TRANSPORT_OPTIONS = [
   { id: 'transport_komunikacja', label: 'Komunikacja miejska', labelUk: 'Громадський транспорт', labelEn: 'Public transit' },
   { id: 'transport_pieszo', label: 'Pieszo', labelUk: 'Пішки', labelEn: 'On foot' },
   { id: 'transport_rower', label: 'Rower', labelUk: 'Велосипед', labelEn: 'Bike' },
   { id: 'transport_auto', label: 'Auto', labelUk: 'Авто', labelEn: 'Car' },
 ]
 
-const EXTRA_NEEDS = [
+export const EXTRA_NEEDS = [
   { id: 'dostepnosc', label: 'Bez barier (winda, mało chodzenia, toaleta)', labelUk: 'Без бар’єрів (ліфт, мало ходьби, туалет)', labelEn: 'Step-free (elevator, little walking, toilet)' },
   { id: 'z_dziecmi', label: 'Idę z dziećmi', labelUk: 'Іду з дітьми', labelEn: 'Going with kids' },
   { id: 'wozek', label: 'Miejsce na wózek', labelUk: 'Місце для дитячого візка', labelEn: 'Stroller access' },
@@ -34,7 +34,7 @@ const EXTRA_NEEDS = [
   { id: 'wiek_60_plus', label: 'Oferta przyjazna seniorom (60+)', labelUk: 'Події для старших людей (60+)', labelEn: 'Senior-friendly (60+)' },
 ]
 
-function buildTagsFromForm(params: {
+export function buildTagsFromForm(params: {
   day: 'dzis' | 'jutro'
   startTime: string
   endTime: string
