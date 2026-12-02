@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { Accessibility, ArrowRight } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
 import {
   GdanskCoatOfArms,
@@ -10,9 +10,10 @@ import {
 
 interface StartChoiceProps {
   onSelect: (mode: 'known' | 'quiz') => void
+  onSenior: () => void
 }
 
-export function StartChoice({ onSelect }: StartChoiceProps) {
+export function StartChoice({ onSelect, onSenior }: StartChoiceProps) {
   const { t } = useLanguage()
 
   return (
@@ -79,6 +80,19 @@ export function StartChoice({ onSelect }: StartChoiceProps) {
           </p>
         </button>
       </div>
+
+      {/* Wejście do trybu seniora: pełna szerokość, największy tekst na ekranie */}
+      <button
+        type="button"
+        onClick={onSenior}
+        className="btn-gdansk-primary mt-6 w-full flex-col gap-2 rounded-2xl px-6 py-7 text-center sm:flex-row sm:gap-5 sm:text-left"
+      >
+        <Accessibility className="h-14 w-14 shrink-0" />
+        <span>
+          <span className="block text-2xl font-extrabold sm:text-3xl">{t.seniorTitle}</span>
+          <span className="mt-1 block text-lg font-semibold opacity-90">{t.seniorDesc}</span>
+        </span>
+      </button>
     </div>
   )
 }
