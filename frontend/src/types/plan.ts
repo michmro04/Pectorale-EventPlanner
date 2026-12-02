@@ -10,6 +10,7 @@ export interface BackendEventItem {
   Category: string
   Tags: string[]
   score: number
+  url?: string                 // link do strony wydarzenia (trojmiasto.pl / UG) – z backendu
 }
 
 export interface PlanSessionData {

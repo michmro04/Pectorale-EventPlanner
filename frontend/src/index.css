@@ -374,3 +374,15 @@ html[data-senior="true"] :focus-visible {
     opacity: 0;
   }
 }
+
+/* Półprzezroczyste tło pod ekranem wyniku (DayRoadmap), żeby panele nie ginęły na zdjęciu */
+.roadmap-backdrop {
+  background-color: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+html[data-theme="dark"] .roadmap-backdrop,
+html[data-theme="hc-dark"] .roadmap-backdrop {
+  background-color: rgba(20, 14, 12, 0.55);
+}
