@@ -10,6 +10,7 @@ import { AddressPicker, type UserLocation } from './AddressPicker'
 import { postJsonToBackend } from '../utils/apiClient'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
+import { NeptuneTridentIcon } from './GdanskMotifs'
 
 export type { UserLocation }
 
@@ -109,8 +110,6 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         startLocation: payload.location,
         transportTag,
         startTime: '12:00',
-        dayTag: tags.includes('jutro') ? 'jutro' : 'dzis',
-        tags,
       })
     } catch (err) {
       const msg = err instanceof Error ? err.message : t.backendErrorFallback
@@ -145,37 +144,44 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         : currentQuestion.question
 
   return (
-    <div className="flex min-h-screen w-full flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
-      <div className="mb-6 flex w-full items-center justify-between">
-        <button
-          type="button"
-          onClick={handleBack}
-          disabled={isSending}
-          className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted hover:text-ink disabled:opacity-50"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {step === 0 ? t.backToChoice : t.prevQuestion}
-        </button>
+    <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-4xl flex-col justify-center px-4 py-8 sm:px-6">
+      {/* Górny pasek nawigacji i postępu */}
+      <div className="gdansk-panel mb-5 rounded-2xl p-5 sm:p-6">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleBack}
+            disabled={isSending}
+            className="btn-gdansk-secondary px-4 py-2 text-sm"
+          >
+            <ArrowLeft className="h-4 w-4 text-accent" />
+            {step === 0 ? t.backToChoice : t.prevQuestion}
+          </button>
 
-        <div className="flex items-center gap-3">
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold uppercase tracking-wide text-accent">
-            {questionCategory}
-          </span>
-          <span className="text-sm font-semibold text-muted">
-            {step + 1} / {totalSteps}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--theme-gold)] bg-accent-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wide text-accent sm:text-sm">
+              <NeptuneTridentIcon className="h-4 w-4" />
+              {questionCategory}
+            </span>
+            <span className="rounded-lg border border-border bg-bg px-3 py-1 text-xs font-bold text-ink sm:text-sm">
+              {step + 1} / {totalSteps}
+            </span>
+          </div>
+        </div>
+
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-bg">
+          <div
+            className="h-full rounded-full bg-accent transition-all duration-300"
+            style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
+          />
         </div>
       </div>
 
-      <div className="mb-8 h-2 w-full overflow-hidden rounded-full bg-border">
-        <div
-          className="h-full rounded-full bg-accent transition-all duration-300"
-          style={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-        />
+      {/* Panel z pytaniem */}
+      <div className="gdansk-panel mb-6 rounded-2xl px-6 py-5 sm:px-8 sm:py-6">
+        <h2 className="text-2xl font-extrabold sm:text-3xl">{questionTitle}</h2>
       </div>
-
-      <h2 className="mb-6 text-2xl font-bold sm:text-4xl">{questionTitle}</h2>
-
+      
       {currentQuestion.requiresLocation && (
         <AddressPicker
           value={location}
@@ -187,6 +193,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
         />
       )}
 
+      {/* Kompaktowe kafelki wyboru */}
       <div className="quiz-row" data-cols={currentQuestion.options.length}>
         {currentQuestion.options.map((option) => {
           const isSelected = selectedChoice === option.choice
@@ -204,11 +211,13 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
               type="button"
               disabled={isSending}
               onClick={() => handleSelectOption(option)}
-              className={`quiz-tile flex cursor-pointer flex-col items-center justify-center gap-[5cqi] rounded-3xl border-2 text-center shadow-sm transition hover:-translate-y-1 hover:border-accent hover:shadow-md disabled:opacity-50 ${
-                isSelected ? 'border-accent bg-accent-soft/40' : 'border-border bg-surface'
+              className={`quiz-tile flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 text-center transition duration-150 hover:-translate-y-1 hover:border-accent disabled:opacity-50 ${
+                isSelected
+                  ? 'border-accent bg-accent-soft/80'
+                  : 'border-border'
               }`}
             >
-              <span className="quiz-tile-badge flex shrink-0 items-center justify-center rounded-xl bg-accent-soft font-bold text-accent">
+              <span className="quiz-tile-badge flex shrink-0 items-center justify-center rounded-lg bg-accent-soft font-extrabold text-accent">
                 {option.choice}
               </span>
               <span
@@ -224,14 +233,14 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       </div>
 
       {isSending && (
-        <div className="mt-6 flex items-center justify-center gap-2 text-sm font-semibold text-accent">
+        <div className="gdansk-panel mt-5 flex items-center justify-center gap-2 rounded-2xl p-4 text-sm font-bold text-accent">
           <Loader2 className="h-5 w-5 animate-spin" />
           {t.sendingQuiz}
         </div>
       )}
 
       {apiError && (
-        <div className="mt-6 rounded-2xl border-2 border-red-500/60 bg-red-500/10 p-4 text-sm font-medium text-red-600 dark:text-red-300">
+        <div className="gdansk-panel mt-5 rounded-2xl border-red-600 p-4 text-sm font-semibold text-red-700 dark:text-red-300">
           {apiError}
         </div>
       )}

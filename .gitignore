@@ -7,3 +7,5 @@ backend/__pycache__/
 
 # Lokalny silnik routingu MOTIS (binarka + dane, setki MB)
 routing-data/
+
+*.jpg

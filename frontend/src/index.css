@@ -1,76 +1,89 @@
 @import "tailwindcss";
 
-/* 1. JASNY (domyślny) */
+/* 1. MOTYW JASNY: Gdański pergamin, bordo, kawa i stare złoto */
 :root,
-html[data-theme='light'] {
-  --theme-bg: #f6f7fb;
-  --theme-surface: #ffffff;
-  --theme-ink: #111827;
-  --theme-muted: #4b5563;
-  --theme-accent: #0f766e;
-  --theme-accent-soft: #ccfbf1;
-  --theme-border: #e5e7eb;
+html[data-theme="light"] {
+  --theme-bg: #f3ebe0;
+  --theme-surface: rgba(251, 246, 239, 0.92);
+  --theme-surface-strong: rgba(251, 246, 239, 0.97);
+  --theme-ink: #231712;
+  --theme-muted: #523d32;
+  --theme-accent: #8b2635;
+  --theme-accent-hover: #6e1b27;
+  --theme-accent-soft: #ead8c8;
+  --theme-border: #cbb49b;
+  --theme-gold: #b08242;
+
+  --screen-overlay: linear-gradient(
+    to bottom,
+    rgba(243, 235, 224, 0.34),
+    rgba(235, 223, 208, 0.52)
+  );
 }
 
-/* 2. CIEMNY */
-html[data-theme='dark'] {
-  --theme-bg: #0b1120;
-  --theme-surface: #1e293b;
-  --theme-ink: #f8fafc;
-  --theme-muted: #94a3b8;
-  --theme-accent: #2dd4bf;
-  --theme-accent-soft: #134e4a;
-  --theme-border: #334155;
+/* 2. MOTYW CIEMNY: Rozjaśnione kafle kawowo-mosiężne na tle nocnego Gdańska */
+html[data-theme="dark"] {
+  --theme-bg: #231a16;
+  --theme-surface: rgba(37, 37, 37, 0.93);
+  --theme-surface-strong: rgba(70, 53, 45, 0.97);
+  --theme-ink: #fbf3e7;
+  --theme-muted: #dfd0be;
+  --theme-accent: #d45564;
+  --theme-accent-hover: #e56a78;
+  --theme-accent-soft: #52282d;
+  --theme-border: #9a7859;
+  --theme-gold: #e5b869;
+
+  --screen-overlay: linear-gradient(
+    to bottom,
+    rgba(14, 10, 8, 0.52),
+    rgba(10, 7, 6, 0.70)
+  );
 }
 
-/* 3. JASNY WYSOKOKONTRASTOWY (WCAG AAA: czysta biel + czerń + głęboki granat) */
-html[data-theme='hc-light'] {
+/* 3. WYSOKI KONTRAST — JASNY (WCAG AAA) */
+html[data-theme="hc-light"] {
   --theme-bg: #ffffff;
   --theme-surface: #ffffff;
+  --theme-surface-strong: #ffffff;
   --theme-ink: #000000;
   --theme-muted: #111111;
-  --theme-accent: #003399;
-  --theme-accent-soft: #e0e7ff;
+  --theme-accent: #7a0019;
+  --theme-accent-hover: #520011;
+  --theme-accent-soft: #ffe8ed;
   --theme-border: #000000;
+  --theme-gold: #000000;
 }
 
-/* 4. CIEMNY WYSOKOKONTRASTOWY (WCAG AAA: czysta czerń + biel + jaskrawy żółty) */
-html[data-theme='hc-dark'] {
+/* 4. WYSOKI KONTRAST — CIEMNY (WCAG AAA) */
+html[data-theme="hc-dark"] {
   --theme-bg: #000000;
   --theme-surface: #0a0a0a;
+  --theme-surface-strong: #0a0a0a;
   --theme-ink: #ffffff;
-  --theme-muted: #fde047;
-  --theme-accent: #facc15;
-  --theme-accent-soft: #27272a;
+  --theme-muted: #f2f2f2;
+  --theme-accent: #ffd54f;
+  --theme-accent-hover: #ffe082;
+  --theme-accent-soft: #292200;
   --theme-border: #ffffff;
+  --theme-gold: #ffd54f;
 }
 
-/* W ciemnym wysokim kontraście przyciski bg-accent mają żółte tło -> wymuszamy czarny tekst */
-html[data-theme='hc-dark'] .bg-accent {
-  color: #000000 !important;
+/* POWIĘKSZONE SKALOWANIE CZCIONKI */
+html[data-font-size="small"] {
+  font-size: 15px;
 }
 
-/* Wyraźniejsze obramowania i fokus w obu trybach wysokiego kontrastu */
-html[data-theme='hc-light'] *:focus-visible,
-html[data-theme='hc-dark'] *:focus-visible {
-  outline: 3px solid var(--theme-accent);
-  outline-offset: 2px;
+html,
+html[data-font-size="medium"] {
+  font-size: 17.5px;
 }
 
-/* 3 ROZMIARY CZCIONKI (skalują wszystkie jednostki rem w Tailwindzie) */
-html[data-font-size='small'] {
-  font-size: 14px;
+html[data-font-size="large"] {
+  font-size: 20.5px;
 }
 
-html[data-font-size='medium'] {
-  font-size: 16px;
-}
-
-html[data-font-size='large'] {
-  font-size: 19px;
-}
-
-@theme inline {
+@theme {
   --color-bg: var(--theme-bg);
   --color-surface: var(--theme-surface);
   --color-ink: var(--theme-ink);
@@ -83,99 +96,228 @@ html[data-font-size='large'] {
 body {
   background-color: var(--theme-bg);
   color: var(--theme-ink);
-  margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.quiz-row {
-  --tile-gap: clamp(0.65rem, 1.8vw, 1.5rem);
-  --cols: 3;
-  display: flex;
-  flex-wrap: nowrap;
+/* TŁA ZDJĘCIOWE GDAŃSKA DLA POSZCZEGÓLNYCH EKRANÓW */
+html[data-theme="light"] .app-bg-shell[data-bg-step="1"],
+:root .app-bg-shell[data-bg-step="1"] {
+  --screen-bg-image: url("/images/jasne_1.webp");
+}
+
+html[data-theme="light"] .app-bg-shell[data-bg-step="2"],
+:root .app-bg-shell[data-bg-step="2"] {
+  --screen-bg-image: url("/images/jasne_2.webp");
+}
+
+html[data-theme="light"] .app-bg-shell[data-bg-step="3"],
+:root .app-bg-shell[data-bg-step="3"] {
+  --screen-bg-image: url("/images/jasne_3.webp");
+}
+
+html[data-theme="dark"] .app-bg-shell[data-bg-step="1"] {
+  --screen-bg-image: url("/images/ciemne_1.webp");
+}
+
+html[data-theme="dark"] .app-bg-shell[data-bg-step="2"] {
+  --screen-bg-image: url("/images/ciemne_2.webp");
+}
+
+html[data-theme="dark"] .app-bg-shell[data-bg-step="3"] {
+  --screen-bg-image: url("/images/ciemne_3.webp");
+}
+
+html[data-theme="hc-light"] .app-bg-shell,
+html[data-theme="hc-dark"] .app-bg-shell {
+  background-image: none !important;
+}
+
+.app-bg-shell {
+  background-image: var(--screen-overlay), var(--screen-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* CZYTELNE PANELE POD TEKSTEM */
+.gdansk-panel {
+  background-color: var(--theme-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 2px solid var(--theme-border);
+  box-shadow:
+    0 12px 30px -8px rgba(24, 14, 9, 0.24),
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-gold) 30%, transparent);
+}
+
+.gdansk-pill {
+  background-color: var(--theme-surface-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid var(--theme-border);
+  box-shadow: 0 6px 18px rgba(24, 14, 9, 0.18);
+}
+
+/* WYRAŹNE OBRAMOWANIE I ROZJAŚNIENIE KAFELKÓW W MOTYWIE CIEMNYM */
+html[data-theme="dark"] .gdansk-panel,
+html[data-theme="dark"] .gdansk-pill,
+html[data-theme="dark"] .quiz-tile {
+  border-color: #a68262;
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(229, 184, 105, 0.38),
+    inset 0 1px 0 rgba(255, 245, 230, 0.20);
+}
+
+/* WYRAŹNA PIONOWA LINIA ROADMAPY Z OBWÓDKĄ KONTRASTOWĄ */
+.roadmap-line {
+  width: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    var(--theme-accent),
+    var(--theme-gold) 25%,
+    var(--theme-gold) 75%,
+    var(--theme-accent)
+  );
+  box-shadow:
+    0 0 0 2px var(--theme-surface-strong),
+    0 0 16px color-mix(in srgb, var(--theme-gold) 70%, transparent);
+}
+
+/* AUTORSKIE PRZYCISKI W STYLU HANZEATYCKIM */
+.btn-gdansk-primary {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: var(--tile-gap);
-  width: 100%;
+  gap: 0.55rem;
+  background-color: var(--theme-accent);
+  color: #fffaf3;
+  border: 2px solid var(--theme-gold);
+  border-radius: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow:
+    0 4px 0 color-mix(in srgb, var(--theme-ink) 45%, transparent),
+    inset 0 0 0 1px rgba(255, 244, 224, 0.25);
+  transition: transform 0.14s ease, background-color 0.16s ease, box-shadow 0.14s ease;
+  cursor: pointer;
 }
 
-.quiz-row[data-cols='4'] {
+html[data-theme="hc-dark"] .btn-gdansk-primary {
+  color: #000000;
+}
+
+.btn-gdansk-primary:hover:not(:disabled) {
+  background-color: var(--theme-accent-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--theme-ink) 45%, transparent),
+    inset 0 0 0 1px rgba(255, 244, 224, 0.4);
+}
+
+.btn-gdansk-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--theme-ink) 45%, transparent);
+}
+
+.btn-gdansk-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-gdansk-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--theme-surface-strong);
+  color: var(--theme-ink);
+  border: 2px solid var(--theme-border);
+  border-radius: 0.75rem;
+  font-weight: 700;
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--theme-border) 75%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-gold) 25%, transparent);
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+  cursor: pointer;
+}
+
+.btn-gdansk-secondary:hover:not(:disabled) {
+  border-color: var(--theme-accent);
+  background-color: var(--theme-accent-soft);
+  transform: translateY(-1px);
+}
+
+.btn-gdansk-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--theme-border) 75%, transparent);
+}
+
+.btn-gdansk-secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* KAFELKI QUIZU */
+.quiz-row {
+  display: grid;
+  width: 100%;
+  gap: clamp(0.75rem, 1.6vw, 1.15rem);
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+}
+
+.quiz-row[data-cols="2"] {
+  --cols: 2;
+}
+.quiz-row[data-cols="3"] {
+  --cols: 3;
+}
+.quiz-row[data-cols="4"] {
   --cols: 4;
 }
 
+@media (max-width: 767px) {
+  .quiz-row[data-cols="4"] {
+    --cols: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .quiz-row[data-cols="2"],
+  .quiz-row[data-cols="3"],
+  .quiz-row[data-cols="4"] {
+    --cols: 1;
+  }
+}
+
 .quiz-tile {
-  flex: 0 0 auto;
-  width: min(calc((100% - (var(--cols) - 1) * var(--tile-gap)) / var(--cols)), 46vh);
-  aspect-ratio: 1 / 1;
-  padding: clamp(0.75rem, 7cqi, 2rem);
   container-type: inline-size;
+  min-height: clamp(9.2rem, 20vh, 12.5rem);
+  padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  background-color: var(--theme-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 10px 26px -6px rgba(24, 14, 9, 0.24),
+    inset 0 0 0 1px color-mix(in srgb, var(--theme-gold) 28%, transparent);
 }
 
 .quiz-tile-badge {
-  width: clamp(1.75rem, 15cqi, 3rem);
-  height: clamp(1.75rem, 15cqi, 3rem);
-  font-size: clamp(0.75rem, 6cqi, 1.15rem);
+  width: clamp(2.2rem, 12cqi, 3rem);
+  height: clamp(2.2rem, 12cqi, 3rem);
+  font-size: clamp(1rem, 5.4cqi, 1.35rem);
+  border: 1.5px solid var(--theme-gold);
 }
 
 .quiz-tile-label {
-  font-size: clamp(0.9rem, 11cqi, 2.5rem);
-  line-height: 1.18;
-  text-wrap: balance;
+  font-size: clamp(1.1rem, 6cqi, 1.5rem);
+  line-height: 1.28;
 }
 
 .quiz-tile-label--long {
-  font-size: clamp(0.72rem, 7.2cqi, 1.65rem);
-  line-height: 1.25;
-  text-wrap: balance;
-}
-
-/* Dopasowanie fontu w kwadratach quizu dla rozmiaru małego i dużego */
-html[data-font-size='small'] .quiz-tile-label {
-  font-size: clamp(0.8rem, 9.5cqi, 2.1rem);
-}
-
-html[data-font-size='large'] .quiz-tile-label {
-  font-size: clamp(1.05rem, 12.5cqi, 2.8rem);
-}
-
-html[data-font-size='large'] .quiz-tile-label--long {
-  font-size: clamp(0.85rem, 8.2cqi, 1.85rem);
-}
-
-/* ---------- Telefon (< 640 px) ---------- */
-@media (max-width: 639px) {
-  .quiz-row {
-    flex-direction: column;
-  }
-
-  .quiz-tile {
-    width: 100%;
-    aspect-ratio: auto;
-    min-height: 4rem;
-    flex-direction: row;
-    justify-content: flex-start;
-    text-align: left;
-    gap: 0.9rem;
-    padding: 0.9rem 1rem;
-  }
-
-  .quiz-tile-badge {
-    width: 2.25rem;
-    height: 2.25rem;
-    font-size: 1rem;
-  }
-
-  .quiz-tile-label,
-  .quiz-tile-label--long,
-  html[data-font-size] .quiz-tile-label,
-  html[data-font-size] .quiz-tile-label--long {
-    font-size: 1.05rem;
-    line-height: 1.3;
-  }
-
-  /* iOS powiększa stronę po kliknięciu w pole tekstowe z czcionką < 16 px */
-  input,
-  select,
-  textarea {
-    font-size: max(16px, 1rem);
-  }
+  font-size: clamp(1rem, 4.8cqi, 1.24rem);
+  line-height: 1.32;
 }
