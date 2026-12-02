@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Clock,
   Download,
+  ExternalLink,
   FileText,
   Footprints,
   Loader2,
@@ -279,6 +280,9 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
   const isIndoor = currentEvent.Tags?.includes('indoor')
   const isOutdoor = currentEvent.Tags?.includes('outdoor')
   const hasLongDescription = (currentEvent.Description || '').length > 280
+  // Link pokazujemy tylko, gdy to zwykły adres http(s) (bez javascript: itp.)
+  const eventUrl =
+    currentEvent.url && /^https?:\/\//i.test(currentEvent.url) ? currentEvent.url : null
 
   const formatTag = (tag: string) => {
     if (lang === 'uk') return TAG_LABELS_UK[tag] || tag
@@ -288,63 +292,8 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
 
   return (
     <div className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6">
-      {/* Górny pasek akcji */}
-      <div className="gdansk-panel mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
-        <button
-          type="button"
-          onClick={onReset}
-          className="btn-gdansk-secondary px-4 py-2 text-sm"
-        >
-          <ArrowLeft className="h-4 w-4 text-accent" />
-          {t.newSearch}
-        </button>
-
-        {!isSenior && (
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            disabled={isExporting}
-            onClick={handleExportJpg}
-            className="btn-gdansk-secondary px-4 py-2 text-sm"
-          >
-            <Download className="h-4 w-4 text-accent" />
-            {t.saveJpg}
-          </button>
-          <button
-            type="button"
-            disabled={isExporting}
-            onClick={handleExportPdf}
-            className="btn-gdansk-primary px-4 py-2 text-sm"
-          >
-            <FileText className="h-4 w-4" />
-            {t.downloadPdf}
-          </button>
-        </div>
-        )}
-      </div>
-
-      {!isSenior && (
-        <EditAnswersPanel
-          session={session}
-          onSessionChange={onSessionChange}
-          currentNumber={currentIndex + 1}
-          total={events.length}
-          onShowNext={handleSwapEvent}
-          transportTag={transportTag}
-        />
-      )}
-
-      {/* Tryb seniora: zamiast panelu edycji jeden wielki przycisk */}
-      {isSenior && events.length > 1 && (
-        <button
-          type="button"
-          onClick={handleSwapEvent}
-          className="btn-gdansk-primary mb-6 w-full px-6 py-4 text-lg"
-        >
-          {t.seniorNext}
-        </button>
-      )}
-
+      {/* Półprzezroczyste tło pod wszystkimi komponentami (na zdjęciu w tle) */}
+      <div className="roadmap-backdrop rounded-3xl p-3 sm:p-5">
       {/* Plan po lewej, mapa po prawej (na telefonie mapa pod planem) */}
       <div className={`grid items-start gap-6 ${isSenior ? '' : 'lg:grid-cols-[minmax(0,1fr)_400px]'}`}>
       {/* Obszar planu */}
@@ -357,7 +306,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                 .replace('{current}', String(currentIndex + 1))
                 .replace('{total}', String(events.length))}
             </span>
-            <h1 className="mt-2.5 text-2xl font-extrabold sm:text-3xl">{t.roadmapHeading}</h1>
+            <h1 className="mt-2.5 text-2xl font-extrabold sm:text-3xl">{currentEvent.Title}</h1>
           </div>
 
         </div>
@@ -499,8 +448,6 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                 </div>
               </div>
 
-              <h2 className="mt-4 text-2xl font-extrabold sm:text-3xl">{currentEvent.Title}</h2>
-
               <div className="mt-5 grid gap-3.5 rounded-xl border border-border bg-bg/90 p-4 text-sm sm:grid-cols-3 sm:text-base">
                 <div className="flex items-start gap-2.5">
                   <Clock className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
@@ -556,6 +503,19 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                 </div>
               )}
 
+              {/* Link do strony wydarzenia (szczegóły, bilety) */}
+              {eventUrl && (
+                <a
+                  href={eventUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gdansk-primary mt-5 px-5 py-2.5 text-sm sm:text-base"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  {t.eventLink}
+                </a>
+              )}
+
               {currentEvent.Tags?.length > 0 && (
                 <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
                   <Tag className="mr-1 h-4 w-4 text-accent" />
@@ -591,6 +551,67 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
             }}
           />
         )}
+      </div>
+
+      {/* Na dole: inna propozycja / zmień wybory / Plan B */}
+      <div className="mt-6">
+        {!isSenior && (
+          <EditAnswersPanel
+            session={session}
+            onSessionChange={onSessionChange}
+            currentNumber={currentIndex + 1}
+            total={events.length}
+            onShowNext={handleSwapEvent}
+            transportTag={transportTag}
+          />
+        )}
+
+        {/* Tryb seniora: zamiast panelu edycji jeden wielki przycisk */}
+        {isSenior && events.length > 1 && (
+          <button
+            type="button"
+            onClick={handleSwapEvent}
+            className="btn-gdansk-primary mb-6 w-full px-6 py-4 text-lg"
+          >
+            {t.seniorNext}
+          </button>
+        )}
+      </div>
+
+      {/* Na samym dole: nowe wyszukiwanie + zapis JPG / PDF */}
+      <div className="gdansk-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5">
+        <button
+          type="button"
+          onClick={onReset}
+          className="btn-gdansk-secondary px-4 py-2 text-sm"
+        >
+          <ArrowLeft className="h-4 w-4 text-accent" />
+          {t.newSearch}
+        </button>
+
+        {!isSenior && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={isExporting}
+              onClick={handleExportJpg}
+              className="btn-gdansk-secondary px-4 py-2 text-sm"
+            >
+              <Download className="h-4 w-4 text-accent" />
+              {t.saveJpg}
+            </button>
+            <button
+              type="button"
+              disabled={isExporting}
+              onClick={handleExportPdf}
+              className="btn-gdansk-primary px-4 py-2 text-sm"
+            >
+              <FileText className="h-4 w-4" />
+              {t.downloadPdf}
+            </button>
+          </div>
+        )}
+      </div>
       </div>
     </div>
   )
