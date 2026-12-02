@@ -119,7 +119,8 @@ export async function fetchRouteForEvent(
   toCoords: [number, number] | null,
   transportTag: string,
   signal?: AbortSignal,
-  arriveAt?: string | null
+  arriveAt?: string | null,
+  departAt?: string | null
 ): Promise<RouteInfo> {
   if (from.lat === null || from.lng === null || !toCoords) {
     return { status: 'no_coords' }
@@ -137,6 +138,9 @@ export async function fetchRouteForEvent(
   if (arriveAt) {
     params.set('time', arriveAt)
     params.set('arrive_by', 'true')
+  } else if (departAt) {
+    // Brak godziny wydarzenia -> wyjeżdżamy o godzinie wybranej przez użytkownika
+    params.set('time', departAt)
   }
 
   try {

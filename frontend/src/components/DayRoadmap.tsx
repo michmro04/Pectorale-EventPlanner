@@ -19,7 +19,7 @@ import {
   Ticket,
 } from 'lucide-react'
 import { fetchRouteForEvent } from '../utils/apiClient'
-import { buildArrivalTime, parseEventHour } from '../utils/eventTime'
+import { buildArrivalTime, buildDepartureTime, parseEventHour } from '../utils/eventTime'
 import { RouteLegs } from './RouteLegs'
 import { EditAnswersPanel } from './EditAnswersPanel'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
@@ -152,13 +152,16 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
 
     // Znana godzina wydarzenia -> połączenie, które dowiezie 10 min przed startem
     const arriveAt = buildArrivalTime(parseEventHour(currentEvent.Hour), session.dayTag)
+    // Brak godziny wydarzenia -> trasa od godziny wyjścia ustawionej przez użytkownika
+    const departAt = buildDepartureTime(startTimeInput, session.dayTag)
 
     fetchRouteForEvent(
       startLocation,
       currentEvent.Coordinates,
       transportTag,
       controller.signal,
-      arriveAt
+      arriveAt,
+      departAt
     ).then((info) => {
       if (!controller.signal.aborted) {
         setRouteInfo(info)
@@ -166,7 +169,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
     })
 
     return () => controller.abort()
-  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag])
+  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag, startTimeInput])
 
   const handleSwapEvent = () => {
     if (events.length <= 1) return
