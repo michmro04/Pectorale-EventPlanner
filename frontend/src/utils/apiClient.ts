@@ -59,6 +59,28 @@ export async function postJsonToBackend<TResponse = unknown>(
   }
 }
 
+const GDANSK_CENTER = { lat: 54.372, lng: 18.612 }
+
+/** Adres tekstowy -> współrzędne (pierwszy wynik). Bez wyniku: centrum Gdańska z podanym tekstem. */
+export async function geocodeAddress(address: string): Promise<{ address: string; lat: number; lng: number }> {
+  try {
+    const params = new URLSearchParams({
+      q: address,
+      limit: '1',
+      near_lat: String(GDANSK_CENTER.lat),
+      near_lon: String(GDANSK_CENTER.lng),
+    })
+    const res = await fetch(`${API_URL}/api/geocode?${params}`)
+    if (res.ok) {
+      const places = (await res.json()) as { label: string; lat: number; lon: number }[]
+      if (places[0]) return { address: places[0].label, lat: places[0].lat, lng: places[0].lon }
+    }
+  } catch {
+    // brak geokodera -> centrum Gdańska
+  }
+  return { address, ...GDANSK_CENTER }
+}
+
 const TRANSPORT_TO_ROUTE_MODE: Record<string, string> = {
   transport_pieszo: 'walk',
   transport_rower: 'bike',
@@ -119,7 +141,8 @@ export async function fetchRouteForEvent(
   toCoords: [number, number] | null,
   transportTag: string,
   signal?: AbortSignal,
-  arriveAt?: string | null
+  arriveAt?: string | null,
+  departAt?: string | null
 ): Promise<RouteInfo> {
   if (from.lat === null || from.lng === null || !toCoords) {
     return { status: 'no_coords' }
@@ -137,6 +160,9 @@ export async function fetchRouteForEvent(
   if (arriveAt) {
     params.set('time', arriveAt)
     params.set('arrive_by', 'true')
+  } else if (departAt) {
+    // Brak godziny wydarzenia -> wyjeżdżamy o godzinie wybranej przez użytkownika
+    params.set('time', departAt)
   }
 
   try {

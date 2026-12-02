@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Contrast, Globe, Moon, Sun, Type } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useVoiceControls } from '../utils/voiceBridge'
 
 type ColorScheme = 'light' | 'dark'
 type FontSize = 'small' | 'medium' | 'large'
@@ -53,6 +54,46 @@ export function AccessibilityBar() {
       // ignoruj błędy zapisu
     }
   }, [prefs])
+
+  // Sterowanie głosowe ustawieniami dostępności
+  const describe = (p: SavedPrefs) =>
+    `Accessibility now: language ${lang}, theme ${p.scheme}, high contrast ${p.highContrast ? 'on' : 'off'}, font size ${p.fontSize}.`
+  const isOn = (v?: string) => !/^(off|false|0|no|wył|nie)/i.test(String(v ?? 'on').trim())
+  useVoiceControls('a11y', {
+    set_language: (value) => {
+      const v = String(value ?? '').trim().toLowerCase()
+      const code = v.startsWith('pl') || v.startsWith('pol') ? 'pl' : v.startsWith('en') || v.startsWith('ang') ? 'en' : v.startsWith('u') ? 'uk' : null
+      if (!code) return 'Unknown language. Use pl, en or uk.'
+      setLang(code)
+      const name = code === 'pl' ? 'Polish' : code === 'en' ? 'English' : 'Ukrainian'
+      return `Interface language switched to ${name}. From now on speak ${name} with the user.`
+    },
+    set_theme: (value) => {
+      const scheme: ColorScheme = /dark|ciem|темн/i.test(String(value)) ? 'dark' : 'light'
+      const next = { ...prefs, scheme }
+      setPrefs(next)
+      return describe(next)
+    },
+    high_contrast: (value) => {
+      const next = { ...prefs, highContrast: isOn(value) }
+      setPrefs(next)
+      return describe(next)
+    },
+    font_size: (value) => {
+      const v = String(value ?? '').trim().toLowerCase()
+      const order: FontSize[] = ['small', 'medium', 'large']
+      let fontSize: FontSize | null =
+        /small|mał|мал|a-/.test(v) ? 'small' : /large|big|duż|вели|a\+/.test(v) ? 'large' : /medium|śred|серед/.test(v) ? 'medium' : null
+      // "bigger" / "smaller" -> krok w górę / w dół
+      if (/bigger|larger|więks|increase|\+$/.test(v)) fontSize = order[Math.min(2, order.indexOf(prefs.fontSize) + 1)]
+      if (/smaller|mniejs|decrease/.test(v)) fontSize = order[Math.max(0, order.indexOf(prefs.fontSize) - 1)]
+      if (!fontSize) return 'Unknown size. Use small, medium, large, bigger or smaller.'
+      const next = { ...prefs, fontSize }
+      setPrefs(next)
+      return describe(next)
+    },
+    get_state: () => describe(prefs),
+  })
 
   return (
     <header

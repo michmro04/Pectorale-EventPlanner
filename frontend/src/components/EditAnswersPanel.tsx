@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useVoiceControls } from '../utils/voiceBridge'
 import { Loader2, Pencil, RefreshCw, RotateCcw, Search, Umbrella, Undo2, X } from 'lucide-react'
 import { QUIZ_QUESTIONS, type QuizOption, type QuizQuestion } from '../data/quizQuestions'
 import { postJsonToBackend } from '../utils/apiClient'
@@ -307,6 +308,20 @@ export function EditAnswersPanel({
       setBarMessage(null)
     }
   }
+
+  // Sterowanie głosowe: Plan B (deszcz) i powrót do planu A
+  useVoiceControls('plan_b', {
+    plan_b: async () => {
+      if (planASession) return 'Plan B is already active.'
+      await startPlanB()
+      return 'Plan B requested: indoor events only, and public transit instead of walking or cycling. If no indoor events were found, the screen shows a message and the plan stays unchanged.'
+    },
+    plan_a: () => {
+      if (!planASession) return 'Plan B is not active, nothing to undo.'
+      backToPlanA()
+      return 'Back to the original plan A.'
+    },
+  })
 
   // Zamknięty panel = wyraźny pasek akcji nad propozycją.
   // Tekst dziedziczy kolor z paska (biały, a w ciemnym wysokim kontraście czarny na żółtym).

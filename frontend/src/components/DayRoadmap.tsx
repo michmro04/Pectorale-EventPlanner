@@ -19,11 +19,13 @@ import {
   Ticket,
 } from 'lucide-react'
 import { fetchRouteForEvent } from '../utils/apiClient'
-import { buildArrivalTime, parseEventHour } from '../utils/eventTime'
+import { buildArrivalTime, buildDepartureTime, parseEventHour } from '../utils/eventTime'
 import { RouteLegs } from './RouteLegs'
+import { useVoiceControls } from '../utils/voiceBridge'
 import { EditAnswersPanel } from './EditAnswersPanel'
 import type { PlanSessionData, RouteInfo } from '../types/plan'
 import { useLanguage } from '../i18n/LanguageContext'
+import { useSenior } from '../i18n/SeniorContext'
 import { GdanskCraneIcon, NeptuneTridentIcon } from './GdanskMotifs'
 import { RouteMap } from './RouteMap'
 
@@ -119,13 +121,12 @@ const TRANSPORT_OPTIONS = [
 
 export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProps) {
   const { lang, t } = useLanguage()
+  const { isSenior } = useSenior()
   const { events, startLocation } = session
   const roadmapRef = useRef<HTMLDivElement>(null)
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [showFullDesc, setShowFullDesc] = useState(false)
-  const [editingTime, setEditingTime] = useState(false)
-  const [startTimeInput, setStartTimeInput] = useState(session.startTime || '12:00')
   const [routeInfo, setRouteInfo] = useState<RouteInfo>({ status: 'loading' })
   // Środek transportu: startowo z ankiety/formularza, użytkownik może go zmienić na ekranie wyniku
   const [transportTag, setTransportTag] = useState<string>(session.transportTag || 'transport_komunikacja')
@@ -152,13 +153,16 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
 
     // Znana godzina wydarzenia -> połączenie, które dowiezie 10 min przed startem
     const arriveAt = buildArrivalTime(parseEventHour(currentEvent.Hour), session.dayTag)
+    // Brak godziny wydarzenia -> trasa od godziny wyjścia ustawionej przez użytkownika
+    const departAt = buildDepartureTime(session.startTime, session.dayTag)
 
     fetchRouteForEvent(
       startLocation,
       currentEvent.Coordinates,
       transportTag,
       controller.signal,
-      arriveAt
+      arriveAt,
+      departAt
     ).then((info) => {
       if (!controller.signal.aborted) {
         setRouteInfo(info)
@@ -166,13 +170,48 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
     })
 
     return () => controller.abort()
-  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag])
+  }, [currentIndex, currentEvent, startLocation, transportTag, session.dayTag, session.startTime])
 
   const handleSwapEvent = () => {
     if (events.length <= 1) return
     setShowFullDesc(false)
     setCurrentIndex((prev) => (prev + 1) % events.length)
   }
+
+  // Sterowanie głosowe: "Inna propozycja" i opis tego, co jest na ekranie
+  const describeEvent = (index: number) => {
+    const e = events[index]
+    if (!e) return 'No events on screen.'
+    return `Now showing proposal ${index + 1} of ${events.length}: "${e.Title}", ${e.Hour || 'time unknown'}, ${e.Address || 'address unknown'}, price: ${e.Offers || 'unknown'}.`
+  }
+  useVoiceControls('results', {
+    next_event: () => {
+      if (events.length <= 1) return 'There is only one proposal, nothing to switch to.'
+      const next = (currentIndex + 1) % events.length
+      setShowFullDesc(false)
+      setCurrentIndex(next)
+      return describeEvent(next)
+    },
+    show_event: (value) => {
+      const n = Number(value)
+      if (!Number.isInteger(n) || n < 1 || n > events.length) return `Give a number from 1 to ${events.length}.`
+      setShowFullDesc(false)
+      setCurrentIndex(n - 1)
+      return describeEvent(n - 1)
+    },
+    get_state: () => describeEvent(currentIndex),
+    // Eksport tak samo jak przyciski "JPG" / "PDF" – plik trafia do pobranych
+    export_jpg: async () => {
+      if (isExporting) return 'An export is already in progress.'
+      await handleExportJpg()
+      return 'The plan was saved as a JPG image (propozycja-gdansk.jpg) in the browser downloads.'
+    },
+    export_pdf: async () => {
+      if (isExporting) return 'An export is already in progress.'
+      await handleExportPdf()
+      return 'The plan was saved as a PDF (propozycja-gdansk.pdf) in the browser downloads.'
+    },
+  })
 
   const getExportBgColor = () => {
     const cssBg = getComputedStyle(document.documentElement)
@@ -260,6 +299,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
           {t.newSearch}
         </button>
 
+        {!isSenior && (
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
@@ -280,19 +320,33 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
             {t.downloadPdf}
           </button>
         </div>
+        )}
       </div>
 
-      <EditAnswersPanel
-        session={session}
-        onSessionChange={onSessionChange}
-        currentNumber={currentIndex + 1}
-        total={events.length}
-        onShowNext={handleSwapEvent}
-        transportTag={transportTag}
-      />
+      {!isSenior && (
+        <EditAnswersPanel
+          session={session}
+          onSessionChange={onSessionChange}
+          currentNumber={currentIndex + 1}
+          total={events.length}
+          onShowNext={handleSwapEvent}
+          transportTag={transportTag}
+        />
+      )}
+
+      {/* Tryb seniora: zamiast panelu edycji jeden wielki przycisk */}
+      {isSenior && events.length > 1 && (
+        <button
+          type="button"
+          onClick={handleSwapEvent}
+          className="btn-gdansk-primary mb-6 w-full px-6 py-4 text-lg"
+        >
+          {t.seniorNext}
+        </button>
+      )}
 
       {/* Plan po lewej, mapa po prawej (na telefonie mapa pod planem) */}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <div className={`grid items-start gap-6 ${isSenior ? '' : 'lg:grid-cols-[minmax(0,1fr)_400px]'}`}>
       {/* Obszar planu */}
       <div ref={roadmapRef} className="rounded-3xl p-1 sm:p-2">
         <div className="gdansk-panel mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6 sm:p-7">
@@ -306,37 +360,6 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
             <h1 className="mt-2.5 text-2xl font-extrabold sm:text-3xl">{t.roadmapHeading}</h1>
           </div>
 
-          {!editingTime ? (
-            <button
-              type="button"
-              onClick={() => setEditingTime(true)}
-              className="btn-gdansk-secondary px-4 py-2 text-sm"
-            >
-              <Clock className="h-4 w-4 text-accent" />
-              {t.departureLabel}: <strong>{startTimeInput}</strong> ({t.changeBtn})
-            </button>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                setEditingTime(false)
-              }}
-              className="flex items-center gap-2"
-            >
-              <input
-                type="time"
-                value={startTimeInput}
-                onChange={(e) => setStartTimeInput(e.target.value)}
-                className="rounded-xl border-2 border-accent bg-bg px-3 py-1.5 text-sm font-bold"
-              />
-              <button
-                type="submit"
-                className="btn-gdansk-primary px-4 py-1.5 text-sm"
-              >
-                {t.saveBtn}
-              </button>
-            </form>
-          )}
         </div>
 
         {/* Pionowa oś czasu z wyraźną linią .roadmap-line */}
@@ -353,7 +376,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                 <span className="rounded-md bg-accent px-2.5 py-0.5 text-white">
                   {routeInfo.status === 'ready' && routeInfo.departureTime
                     ? routeInfo.departureTime
-                    : startTimeInput}
+                    : '--:--'}
                 </span>
                 <MapPin className="h-4 w-4 shrink-0 text-accent" />
                 <span>
@@ -361,7 +384,8 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                 </span>
               </div>
 
-              {/* Wybór środka transportu */}
+              {/* Wybór środka transportu (ukryty w trybie seniora) */}
+              {!isSenior && (
               <div
                 role="group"
                 aria-label={t.transportLabel}
@@ -388,6 +412,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
                   )
                 })}
               </div>
+              )}
 
               <div className="gdansk-pill mt-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl px-4 py-2 text-center text-xs font-bold text-accent sm:text-sm">
                 {routeInfo.status === 'loading' ? (
@@ -444,7 +469,7 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
               </div>
 
               {/* Przystanki / odcinki trasy */}
-              {routeInfo.status === 'ready' && routeInfo.legs && routeInfo.legs.length > 0 && (
+              {!isSenior && routeInfo.status === 'ready' && routeInfo.legs && routeInfo.legs.length > 0 && (
                 <RouteLegs
                   legs={routeInfo.legs}
                   startLabel={startLocation.address || 'Start'}
@@ -554,16 +579,18 @@ export function DayRoadmap({ session, onReset, onSessionChange }: DayRoadmapProp
         </div>
       </div>
 
-        <RouteMap
-          start={startLocation}
-          events={events}
-          currentIndex={currentIndex}
-          routeInfo={routeInfo}
-          onSelectEvent={(index) => {
-            setShowFullDesc(false)
-            setCurrentIndex(index)
-          }}
-        />
+        {!isSenior && (
+          <RouteMap
+            start={startLocation}
+            events={events}
+            currentIndex={currentIndex}
+            routeInfo={routeInfo}
+            onSelectEvent={(index) => {
+              setShowFullDesc(false)
+              setCurrentIndex(index)
+            }}
+          />
+        )}
       </div>
     </div>
   )

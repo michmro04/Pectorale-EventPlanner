@@ -321,3 +321,56 @@ html[data-theme="hc-dark"] .btn-gdansk-primary {
   font-size: clamp(1rem, 4.8cqi, 1.24rem);
   line-height: 1.32;
 }
+
+/* ===== TRYB SENIORA ===== */
+/* Na końcu pliku, żeby wygrywał z data-font-size (ta sama specyficzność) */
+html[data-senior="true"] {
+  font-size: 24px;
+}
+
+/* Wielki kursor wszędzie (przeglądarki przyjmują max 128x128 px) */
+html[data-senior="true"],
+html[data-senior="true"] * {
+  cursor: url('/cursor-senior.svg') 6 4, auto !important;
+}
+
+/* Najechanie: gruba ramka, żeby było widać, co się kliknie */
+html[data-senior="true"] button:hover:not(:disabled) {
+  outline: 4px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+/* Wciśnięcie: przycisk wyraźnie się "wciska" */
+html[data-senior="true"] button:active:not(:disabled) {
+  transform: scale(0.96);
+  outline: 6px solid var(--theme-gold);
+  outline-offset: 3px;
+}
+
+/* Nawigacja klawiaturą */
+html[data-senior="true"] :focus-visible {
+  outline: 5px solid var(--theme-accent) !important;
+  outline-offset: 4px;
+}
+
+/* Kółko w miejscu kliknięcia (SeniorClickMarker) */
+.senior-click {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
+  border: 7px solid var(--theme-accent);
+  border-radius: 9999px;
+  animation: senior-click 0.7s ease-out forwards;
+}
+
+@keyframes senior-click {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}

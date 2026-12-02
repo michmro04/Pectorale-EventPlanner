@@ -45,3 +45,20 @@ export function buildArrivalTime(
   if (target.getTime() <= Date.now()) return null
   return toLocalIso(target)
 }
+
+// Godzina wyjścia wybrana przez użytkownika ("11:00") -> czas lokalny na dziś/jutro.
+// null = brak godziny albo już minęła -> trasa liczona "na teraz".
+export function buildDepartureTime(startTime: string | null | undefined, dayTag?: string): string | null {
+  const parsed = parseEventHour(startTime)
+  if (!parsed) return null
+
+  const [hours, minutes] = parsed.split(':').map(Number)
+  const target = new Date()
+  if (dayTag === 'jutro') {
+    target.setDate(target.getDate() + 1)
+  }
+  target.setHours(hours, minutes, 0, 0)
+
+  if (target.getTime() <= Date.now()) return null
+  return toLocalIso(target)
+}
