@@ -55,6 +55,24 @@ const TEXTS = {
     noTags: 'Обери хоча б одну відповідь.',
     error: 'Не вдалося отримати нові пропозиції.',
   },
+  en: {
+    notQuite: 'Not quite what you expected?',
+    showNext: 'Show next',
+    of: 'of',
+    planB: 'Plan B',
+    backToPlanA: 'Back to Plan A',
+    planBActive: 'Showing Plan B',
+    planBEmpty: 'No Plan B suggestions found',
+    open: 'Edit answers',
+    close: 'Close',
+    hint: 'Adjust your preferences and search again',
+    apply: 'Apply changes',
+    reset: 'Reset',
+    sending: 'Updating suggestions...',
+    empty: 'No events found for selected filters',
+    noTags: 'Select at least one tag',
+    error: 'Failed to fetch updated suggestions',
+  },
 }
 
 // Wszystkie tagi, które może dać dane pytanie
