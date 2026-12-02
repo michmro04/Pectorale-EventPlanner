@@ -14,12 +14,15 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
+import requests
 
 load_dotenv(Path(__file__).with_name(".env"))
 
 # Current date in format YYYY-MM-DD
 CURRENT_DATE = (date.today().strftime("%Y-%m-%d"))
 URL = f"https://www.trojmiasto.pl/imprezy/o1,0,dzien,{CURRENT_DATE},miasto,gda%C5%84sk.html"
+UG_EVENTS_URL = "https://ug.edu.pl/news/pl/events"
+PG_EVENTS_URL = f"https://pg.edu.pl/wydarzenia?event_categories=All&event_types=All&unit=All&field_start_date_value={CURRENT_DATE}&field_end_date_value={CURRENT_DATE}"
 EVENT_SELECTOR = ".event__item__container"
 AVAILABLE_TAGS_PATH = Path(__file__).with_name("available_tabs.json")
 GEMINI_ENDPOINT = (
@@ -64,6 +67,26 @@ def scrape_website(url: str) -> str:
             return page.content()
         finally:
             browser.close()
+
+def scrape_pg_events(url: str) -> str:
+
+    response = requests.get(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; PectoraleEventPlanner/1.0)"},
+        timeout=(5, 30),
+    )
+    response.raise_for_status()
+    return response.text
+
+def scrape_ug_events(url: str) -> str:
+
+    response = requests.get(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; PectoraleEventPlanner/1.0)"},
+        timeout=(5, 30),
+    )
+    response.raise_for_status()
+    return response.text
 
 def extract_event_data(
     html: str,
@@ -115,6 +138,181 @@ def extract_event_data(
         row["Tags"] = []
         rows.append(row)
     return rows
+
+def extract_pg_event_data(
+    html: str,
+    base_url: str = "https://pg.edu.pl",
+) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(html, "html.parser")
+    events = []
+
+    for card in soup.select(".item-list li > a.event[href]"):
+        title_element = card.select_one("h2.text-heading-4.font-medium")
+        title = title_element.get_text(" ", strip=True) if title_element else ""
+        if not title:
+            continue
+
+        date_element = card.select_one(".col-span-4 .text-heading-4")
+        time_element = card.select_one(".time")
+        date_text = date_element.get_text(" ", strip=True) if date_element else ""
+        time_text = time_element.get_text(" ", strip=True) if time_element else ""
+        description_element = (
+            title_element.find_next_sibling("div") if title_element else None
+        )
+
+        events.append({
+            "Title": title,
+            "url": urljoin(base_url, card.get("href", "")),
+            "Hour": " ".join(part for part in (date_text, time_text) if part),
+            "Address": "Gabriela Narutowicza 11/12, 80-233 Gdańsk",
+            "Coordinates": None,
+            "Description": (
+                description_element.get_text(" ", strip=True)
+                if description_element
+                else ""
+            ),
+            "Offers": "za darmo",
+            "Category": "Naukowe",
+            "Tags": [],
+        })
+
+    return events
+
+def fetch_pg_events() -> list[dict[str, Any]]:
+    return extract_pg_event_data(scrape_pg_events(PG_EVENTS_URL))
+
+UG_MONTHS = {
+    "sty": 1, "stycznia": 1, "styczeń": 1,
+    "lut": 2, "lutego": 2, "luty": 2,
+    "mar": 3, "marca": 3, "marzec": 3,
+    "kwi": 4, "kwietnia": 4, "kwiecień": 4,
+    "maj": 5, "maja": 5,
+    "cze": 6, "czerwca": 6, "czerwiec": 6,
+    "lip": 7, "lipca": 7, "lipiec": 7,
+    "sie": 8, "sierpnia": 8, "sierpień": 8,
+    "wrz": 9, "września": 9, "wrzesień": 9,
+    "paź": 10, "października": 10, "październik": 10,
+    "lis": 11, "listopada": 11, "listopad": 11,
+    "gru": 12, "grudnia": 12, "grudzień": 12,
+}
+UG_DATE_PATTERN = re.compile(
+    r"(?P<day>\d{1,2})\s+(?P<month>[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż]+)\.?"
+    r"(?:\s+(?P<year>\d{4}))?",
+    re.IGNORECASE,
+)
+
+
+def _ug_date_matches_today(date_text: str, today: date) -> bool:
+    for segment in re.split(r"[,;]", date_text.replace("\xa0", " ")):
+        matches = list(UG_DATE_PATTERN.finditer(segment))
+        parsed_dates = []
+        for match in matches:
+            month = UG_MONTHS.get(match.group("month").lower().rstrip("."))
+            if month is None:
+                continue
+            year_text = match.group("year")
+            parsed_dates.append((
+                int(match.group("day")),
+                month,
+                int(year_text) if year_text else None,
+                match.start(),
+                match.end(),
+            ))
+
+        if not parsed_dates:
+            continue
+
+        if len(parsed_dates) > 1:
+            first, second = parsed_dates[:2]
+            separator = segment[first[4]:second[3]]
+            if re.fullmatch(r"\s*(?:-|–|—|do)\s*", separator, re.IGNORECASE):
+                first_year = first[2] or second[2] or today.year
+                second_year = second[2] or first[2] or today.year
+                try:
+                    start = date(first_year, first[1], first[0])
+                    end = date(second_year, second[1], second[0])
+                except ValueError:
+                    continue
+                if first[2] is None and start > end:
+                    start = start.replace(year=start.year - 1)
+                elif second[2] is None and end < start:
+                    end = end.replace(year=end.year + 1)
+                if start <= today <= end:
+                    return True
+                continue
+
+        for day, month, year, _, _ in parsed_dates:
+            try:
+                if date(year or today.year, month, day) == today:
+                    return True
+            except ValueError:
+                continue
+
+    return False
+
+
+def extract_ug_event_data(
+    html: str,
+    today: date | None = None,
+) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(html, "html.parser")
+    today = today or date.today()
+    events = []
+
+    for heading in soup.select("h3.h5.mt-1.pt-0.lh-1"):
+        card = heading.find_parent("div", class_="row") or heading
+        title_link = heading.select_one("a[href]")
+        title = heading.get_text(" ", strip=True)
+        href = title_link.get("href") if title_link else None
+        date_element = card.select_one(".date-display-range")
+        if date_element is None:
+            date_element = card.select_one("b.text-primary")
+        date_text = date_element.get_text(" ", strip=True) if date_element else ""
+        if not _ug_date_matches_today(date_text, today):
+            continue
+        address_element = card.select_one("p.small.mb-0.mt-1.lh-2")
+        address = address_element.get_text(" ", strip=True) if address_element else ""
+        street_match = re.search(r"\bul\.\s*", address, re.IGNORECASE)
+        if street_match:
+            address = address[street_match.end():].strip()
+        description_element = next(
+            (
+                paragraph
+                for paragraph in card.select("p.small.mb-0")
+                if "mt-1" not in paragraph.get("class", [])
+            ),
+            None,
+        )
+
+        events.append({
+            "Title": title,
+            "url": urljoin("https://ug.edu.pl", href) if href else "",
+            "Hour": date_text,
+            "Address": address,
+            "Coordinates": None,
+            "Description": (
+                description_element.get_text(" ", strip=True)
+                if description_element
+                else ""
+            ),
+            "Offers": "za darmo",
+            "Category": "Naukowe",
+            "Tags": [],
+        })
+
+    return events
+
+def fetch_ug_events() -> list[dict[str, Any]]:
+    return extract_ug_event_data(scrape_ug_events(UG_EVENTS_URL))
+
+
+def save_ug_events(output_path: Path | None = None) -> list[dict[str, Any]]:
+    events = fetch_ug_events()
+    output_path = output_path or Path(__file__).with_name("ug_events.json")
+    generate_json(events, output_path)
+    print(f"Saved {len(events)} today's UG events to {output_path}")
+    return events
+
 
 def generate_json(
     events: list[dict[str, Any]],
@@ -405,6 +603,11 @@ def create_tags(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def main() -> None:
     html = scrape_website(URL)
     events = extract_event_data(html)
+    ug_events = fetch_ug_events()
+    pg_events = fetch_pg_events()
+    events.extend(ug_events)
+    events.extend(pg_events)
+    print(f"Added {len(ug_events)} UG events and {len(pg_events)} PG events")
 
     output_path = Path(__file__).with_name("events.json")
     generate_json(events, output_path)
@@ -415,7 +618,7 @@ def main() -> None:
         events = json.load(json_file)
 
     #events = create_tags(events)
-    generate_json(events, output_path)
+        generate_json(events, output_path)
 
     for index, event in enumerate(events, start=1):
         print(f"Event {index}:")

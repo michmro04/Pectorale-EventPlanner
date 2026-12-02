@@ -32,6 +32,7 @@ export interface RouteLeg {
   line: string | null           // np. "8", "N1"
   headsign: string | null       // kierunek
   routeColor: string | null     // hex bez '#'
+  geometry: [number, number][]
 }
 
 export interface RouteInfo {
@@ -45,4 +46,5 @@ export interface RouteInfo {
   walkMin?: number
   legs?: RouteLeg[]
   reason?: string               // powód braku trasy (z backendu)
+  geometry?: [number, number][] // cała trasa [lat, lng]
 }

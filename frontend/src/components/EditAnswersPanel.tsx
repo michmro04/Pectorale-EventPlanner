@@ -56,24 +56,25 @@ const TEXTS = {
     error: 'Не вдалося отримати нові пропозиції.',
   },
   en: {
-    notQuite: 'Not quite what you expected?',
-    showNext: 'Show next',
+    notQuite: 'Not quite it? See another suggestion or change your answers.',
+    showNext: 'Another suggestion',
     of: 'of',
-    planB: 'Plan B',
-    backToPlanA: 'Back to Plan A',
-    planBActive: 'Showing Plan B',
-    planBEmpty: 'No Plan B suggestions found',
-    open: 'Edit answers',
+    planB: 'Plan B – it is raining',
+    backToPlanA: 'Back to plan A',
+    planBActive: 'Plan B: indoor events only, and public transit instead of walking or cycling.',
+    planBEmpty: 'No indoor events found for your answers.',
+    open: 'Change your answers',
     close: 'Close',
-    hint: 'Adjust your preferences and search again',
-    apply: 'Apply changes',
-    reset: 'Reset',
-    sending: 'Updating suggestions...',
-    empty: 'No events found for selected filters',
-    noTags: 'Select at least one tag',
-    error: 'Failed to fetch updated suggestions',
+    hint: 'Pick a different answer, then press “Show new suggestions”.',
+    apply: 'Show new suggestions',
+    reset: 'Undo changes',
+    sending: 'Looking for events...',
+    empty: 'No events for these answers – change something else.',
+    noTags: 'Pick at least one answer.',
+    error: 'Could not load new suggestions.',
   },
 }
+
 
 // Wszystkie tagi, które może dać dane pytanie
 function questionTags(question: QuizQuestion): string[] {
@@ -398,9 +399,9 @@ export function EditAnswersPanel({
           <div key={question.id} className="border-t border-border py-3">
             <p className="mb-2 text-sm font-semibold">
               <span className="mr-2 text-xs font-bold uppercase text-accent">
-                {lang === 'uk' ? question.categoryUk : question.category}
+                {lang === 'uk' ? question.categoryUk : lang === 'en' ? question.categoryEn : question.category}
               </span>
-              {lang === 'uk' ? question.questionUk : question.question}
+              {lang === 'uk' ? question.questionUk : lang === 'en' ? question.questionEn : question.question}
             </p>
             <div className="flex flex-wrap gap-2">
               {question.options.map((option) => {
@@ -417,7 +418,7 @@ export function EditAnswersPanel({
                         : 'border-border bg-bg text-ink hover:border-accent'
                     }`}
                   >
-                    {lang === 'uk' ? option.labelUk : option.label}
+                    {lang === 'uk' ? option.labelUk : lang === 'en' ? option.labelEn : option.label}
                   </button>
                 )
               })}

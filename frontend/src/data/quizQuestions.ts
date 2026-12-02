@@ -54,9 +54,9 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     questionUk: 'Скільки тобі років?',
     questionEn: 'How old are you?',
     options: [
-      { choice: 'A', label: 'Poniżej 40', labelUk: 'До 40', labelEn: 'Under 40', tag: 'wiek_ponizej_60' },
-      { choice: 'B', label: '40–59', labelUk: '40–59', labelEn: '40–59', tag: 'wiek_40_plus' },
-      { choice: 'C', label: '60 i więcej', labelUk: '60 і більше', labelEn: '60 and over', tag: 'wiek_60_plus' },
+      { choice: 'A', label: 'Poniżej 26 lat', labelUk: 'До 26 років', labelEn: 'Under 26', tag: 'wiek_ponizej_26' },
+      { choice: 'B', label: '26–59 lat', labelUk: '26–59 років', labelEn: '26–59', tag: 'wiek_26_60' },
+      { choice: 'C', label: '60 lat i więcej', labelUk: '60 років і більше', labelEn: '60 and over', tag: 'wiek_60_plus' },
     ],
   },
   {
@@ -236,8 +236,8 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     questionEn: 'If paid, how much?',
     condition: { questionId: 12, choice: 'B' },
     options: [
-      { choice: 'A', label: 'Do 30 zł', labelUk: 'До 30 зл', labelEn: 'Up to 30 PLN', tag: 'tanie' },
-      { choice: 'B', label: 'Od 50 zł', labelUk: 'Від 50 зл', labelEn: '50 PLN and up', tag: 'drogie' },
+      { choice: 'A', label: 'Do 50 zł', labelUk: 'До 50 зл', labelEn: 'Up to 50 PLN', tag: 'tanie' },
+      { choice: 'B', label: 'Powyżej 50 zł', labelUk: 'Понад 50 зл', labelEn: 'Over 50 PLN', tag: 'drogie' },
     ],
   },
   {
@@ -261,6 +261,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Idziesz z dziećmi?',
     questionUk: 'Ідеш із дітьми?',
     questionEn: 'Are you going with kids?',
+    condition: { questionId: 14, choice: 'B' },
     options: [
       { choice: 'A', label: 'Tak', labelUk: 'Так', labelEn: 'Yes', tag: 'z_dziecmi' },
       { choice: 'B', label: 'Nie', labelUk: 'Ні', labelEn: 'No', tag: 'bez_dzieci' },
@@ -288,7 +289,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     question: 'Potrzebujesz miejsca na wózek?',
     questionUk: 'Чи потрібне місце для дитячого візка?',
     questionEn: 'Do you need stroller access?',
-    condition: { questionId: 15, choice: 'A' },
+    condition: { questionId: 16, choice: 'A' },
     options: [
       { choice: 'A', label: 'Tak', labelUk: 'Так', labelEn: 'Yes', tag: 'wozek' },
       { choice: 'B', label: 'Nie', labelUk: 'Ні', labelEn: 'No', tag: null },
