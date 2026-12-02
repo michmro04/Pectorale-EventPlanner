@@ -18,8 +18,10 @@ function AppContent() {
     setScreen('result')
   }
 
+  const bgStep = screen === 'start' ? '1' : screen === 'result' ? '3' : '2'
+
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div data-bg-step={bgStep} className="app-bg-shell min-h-screen bg-bg text-ink">
       <AccessibilityBar />
 
       {screen === 'start' && <StartChoice onSelect={(mode) => setScreen(mode)} />}
@@ -41,6 +43,7 @@ function AppContent() {
       {screen === 'result' && session && (
         <DayRoadmap
           session={session}
+          onSessionChange={setSession}
           onReset={() => {
             setSession(null)
             setScreen('start')

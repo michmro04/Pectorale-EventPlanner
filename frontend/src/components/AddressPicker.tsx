@@ -44,7 +44,7 @@ const GDANSK_CENTER: [number, number] = [54.372, 18.612]
 
 const PIN_ICON = L.divIcon({
   className: '',
-  html: `<div style="width:22px;height:22px;border-radius:9999px;background:#0f766e;border:3px solid #ffffff;box-shadow:0 2px 8px rgba(0,0,0,0.35);"></div>`,
+  html: `<div style="width:22px;height:22px;border-radius:9999px;background:#8b2635;border:3px solid #f4d58d;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>`,
   iconSize: [22, 22],
   iconAnchor: [11, 11],
 })
@@ -276,8 +276,7 @@ export function AddressPicker({ value, onChange, error }: AddressPickerProps) {
   }
 
   return (
-    <div ref={wrapperRef} className="mb-6 w-full rounded-2xl border-2 border-border bg-surface p-5">
-      <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+    <div ref={wrapperRef} className="gdansk-panel mb-5 w-full rounded-2xl p-5">      <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
         <MapPin className="h-4 w-4 text-accent" />
         {t.addressLabel}
       </label>

@@ -18,6 +18,7 @@ export interface PlanSessionData {
   transportTag: string
   startTime: string
   dayTag?: string              // 'dzis' | 'jutro' – do wyliczenia daty wydarzenia
+  tags?: string[]              // tagi z ankiety/formularza – do edycji wyborów na ekranie wyniku
 }
 
 export interface RouteLeg {

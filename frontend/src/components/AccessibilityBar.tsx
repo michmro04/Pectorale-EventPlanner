@@ -78,6 +78,7 @@ export function AccessibilityBar() {
               [
                 { code: 'pl', badge: 'PL' },
                 { code: 'uk', badge: 'UA' },
+                { code:'en', badge: 'EN'}
               ] as const
             ).map((item) => (
               <button
