@@ -11,7 +11,7 @@ Aplikacja webowa pomagająca zaplanować wolny czas w Gdańsku. Odpowiedz na kil
 * **Dwie ścieżki planowania:** formularz konkretnych parametrów (*„Wiem, co chcę robić”*) lub adaptacyjny quiz kafelkowy (*„Nie wiem, co chcę robić”*).
 * **Punkt startowy:** wyszukiwarka adresów i przystanków (Photon), wybór punktu na mapie (Leaflet/OSM), GPS lub szybki wybór dzielnicy Gdańska.
 * **Rekomendacje i nawigacja:** ranking wydarzeń na podstawie 39 tagów i odległości, podgląd trasy dojazdu, podmiana propozycji jednym kliknięciem oraz eksport do **JPG / PDF**.
-* **Dostępność i języki:** przełącznik **PL / UA/EN**, regulacja rozmiaru czcionki (`A-` / `A` / `A+`) oraz 4 motywy (jasny, ciemny i dwa tryby wysokiego kontrastu).
+* **Dostępność i języki:** przełącznik **PL / UA / EN**, regulacja rozmiaru czcionki (`A-` / `A` / `A+`) oraz 4 motywy (jasny, ciemny i dwa tryby wysokiego kontrastu).
 
 ## Jak uruchomić projekt?
 **Frontend**:
@@ -30,7 +30,7 @@ Aby uruchomić algorytm dobierający miejsce:
 - Algorytm będzie oczekiwać na zapytania z frontendu
 
 ## Struktura projektu
-```text
+`text
 Pectorale-EventPlanner/
 ├── frontend/                 # React + TypeScript + Vite + Tailwind CSS
 │   └── src/
@@ -43,4 +43,11 @@ Pectorale-EventPlanner/
     ├── main.py               # Endpointy (/api/recommendations, /api/routes, /api/geocode, /api/events)
     ├── models.py             # Modele walidacji Pydantic
     ├── planning/             # events.json, recommendations.py, distance.py
-    └── routing/              # service.py, motis.py (wyznaczanie tras)```
+    └── routing/              # service.py, motis.py (wyznaczanie tras)`
+
+
+## Źródła danych
+- https://www.trojmiasto.pl/imprezy/
+- https://pg.edu.pl/wydarzenia
+- https://ug.edu.pl/news/pl/events
+
