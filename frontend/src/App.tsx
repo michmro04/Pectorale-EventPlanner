@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { LanguageProvider } from './i18n/LanguageContext'
-import { useRef, useState } from 'react'
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext'
 import { SeniorProvider, useSenior } from './i18n/SeniorContext'
 import { SeniorClickMarker } from './components/SeniorClickMarker'

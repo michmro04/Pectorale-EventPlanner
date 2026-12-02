@@ -164,7 +164,7 @@ export function DiscoveryQuiz({ onBackToStart, onComplete }: DiscoveryQuizProps)
       }
       // Następne pytanie liczymy tak samo jak handleSelectOption
       const updated = pruneAnswers({ ...answers, [currentQuestion.id]: { choice: option.choice, tag: option.tag } })
-      const nextVisible = getVisibleQuestions(updated)
+      const nextVisible = getVisibleQuestions(updated, isSenior)
       const idx = nextVisible.findIndex((q) => q.id === currentQuestion.id)
       await handleSelectOption(option)
       if (idx < nextVisible.length - 1) {
