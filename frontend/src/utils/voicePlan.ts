@@ -8,9 +8,7 @@ import {
 } from '../components/KnownForm'
 import type { VoicePreferences } from '../components/VoiceAssistant'
 import type { BackendEventItem, PlanSessionData } from '../types/plan'
-import { API_URL, postJsonToBackend } from './apiClient'
-
-const GDANSK_CENTER = { lat: 54.372, lng: 18.612 }
+import { geocodeAddress, postJsonToBackend } from './apiClient'
 const REQUIRED: (keyof VoicePreferences)[] = ['day', 'start_time', 'end_time', 'address']
 const KNOWN_FIELDS: (keyof VoicePreferences)[] = [
   'day', 'start_time', 'end_time', 'address', 'budget_pln',
@@ -98,31 +96,59 @@ export function describeProgress(prefs: VoicePreferences): string {
     .join(' ')
 }
 
-async function geocode(address: string): Promise<{ address: string; lat: number; lng: number }> {
-  try {
-    const params = new URLSearchParams({
-      q: address,
-      limit: '1',
-      near_lat: String(GDANSK_CENTER.lat),
-      near_lon: String(GDANSK_CENTER.lng),
-    })
-    const res = await fetch(`${API_URL}/api/geocode?${params}`)
-    if (res.ok) {
-      const places = (await res.json()) as { label: string; lat: number; lon: number }[]
-      if (places[0]) return { address: places[0].label, lat: places[0].lat, lng: places[0].lon }
-    }
-  } catch {
-    // brak geokodera -> centrum Gdańska
+const geocode = geocodeAddress
+
+function addHours(time: string, hours: number): string {
+  const [h, m] = time.split(':').map(Number)
+  const total = Math.min(23 * 60 + 59, h * 60 + m + hours * 60)
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
+/**
+ * Preferencje odtworzone z planu, który jest już na ekranie (z formularza, quizu albo głosu).
+ * Dzięki temu po pokazaniu wyników użytkownik może powiedzieć tylko "zmień budżet na 100".
+ */
+export function preferencesFromSession(session: PlanSessionData): VoicePreferences {
+  const tags = session.tags ?? []
+  const startTime = normalizeTime(session.startTime) ?? '12:00'
+  const interests = INTEREST_OPTIONS.filter((o) => o.tags.some((t) => tags.includes(t))).map((o) => o.id)
+  const extras = EXTRA_NEEDS.filter((o) => tags.includes(o.id)).map((o) => o.id)
+  return {
+    day: session.dayTag === 'jutro' ? 'jutro' : 'dzis',
+    start_time: startTime,
+    end_time: addHours(startTime, 4),
+    address: session.startLocation.address || 'Gdańsk',
+    transport: session.transportTag,
+    budget_pln: tags.includes('darmowe') ? 0 : tags.includes('drogie') ? 200 : 50,
+    environment: tags.includes('indoor') ? 'indoor' : tags.includes('outdoor') ? 'outdoor' : 'any',
+    ...(interests.length ? { interests: interests.join(',') } : {}),
+    ...(extras.length ? { extras: extras.join(',') } : {}),
   }
-  return { address, ...GDANSK_CENTER }
+}
+
+/** Opis tego, co jest na ekranie – trafia do agenta jako {{app_context}}. */
+export function describeAppContext(screen: string, session: PlanSessionData | null, prefs: VoicePreferences): string {
+  if (screen === 'result' && session) {
+    const titles = session.events.slice(0, 5).map((e, i) => `${i + 1}. ${e.Title} (${e.Hour || '?'})`).join('; ')
+    return (
+      `The user is looking at a day plan with ${session.events.length} events: ${titles}. ` +
+      `Current preferences: ${JSON.stringify(prefs)}. ` +
+      `If the user wants to change anything, call set_preference for the changed fields and then submit_preferences to regenerate the plan. Do not ask again about fields that are already set.`
+    )
+  }
+  if (screen === 'known') return 'The user is on the manual preferences form. Help them set preferences by voice.'
+  if (screen === 'quiz') return 'The user is in the discovery quiz. Offer to set preferences by voice instead.'
+  return 'The user is on the start page and has no plan yet.'
 }
 
 /**
  * Pobiera rekomendacje dla zebranych preferencji.
  * Zwraca sesję do wyświetlenia oraz tekst dla agenta (lista wydarzeń do przeczytania).
+ * `knownLocation` – współrzędne z poprzedniego planu; używane, gdy adres się nie zmienił.
  */
 export async function fetchPlanFromVoice(
-  prefs: VoicePreferences
+  prefs: VoicePreferences,
+  knownLocation?: { address: string; lat: number | null; lng: number | null } | null
 ): Promise<{ session: PlanSessionData | null; agentReply: string }> {
   const missing = REQUIRED.filter((k) => !prefs[k])
   if (missing.length) {
@@ -146,7 +172,10 @@ export async function fetchPlanFromVoice(
   const budgetPln = Math.max(0, Number(prefs.budget_pln ?? 50) || 0)
   const interests = splitIds(prefs.interests, INTEREST_OPTIONS)
   const extras = splitIds(prefs.extras, EXTRA_NEEDS)
-  const location = await geocode(prefs.address!)
+  const location =
+    knownLocation && knownLocation.address === prefs.address && knownLocation.lat !== null && knownLocation.lng !== null
+      ? { address: knownLocation.address, lat: knownLocation.lat, lng: knownLocation.lng }
+      : await geocode(prefs.address!)
 
   const tags = buildTagsFromForm({
     day,
@@ -190,6 +219,6 @@ export async function fetchPlanFromVoice(
 
   return {
     session: { events, startLocation: location, transportTag: transport, startTime, dayTag: day, tags },
-    agentReply: `Found ${events.length} events, now shown on screen as a day plan:\n${list}\nBriefly present them to the user (titles and times), in the user's language.`,
+    agentReply: `Found ${events.length} events, now shown on screen as a day plan (the previous plan was replaced):\n${list}\nBriefly present them to the user (titles and times), in the user's language, and ask if they want to change anything else.`,
   }
 }
